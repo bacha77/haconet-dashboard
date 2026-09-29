@@ -548,7 +548,7 @@ function App() {
   
   const quickReplies = [
     "Biwo nou louvri lendi rive vandredi, soti 9Ã¨ nan maten pou rive 5Ã¨ nan aswÃ¨. (Office hours)",
-    "AdrÃ¨s nou se 2020 Brice Rd, Reynoldsburg, OH 43068. (Address)",
+    "AdrÃ¨s nou se 2020 Brice Rd, Columbus, OH 43068. (Address)",
     "Ãˆske ou ka ban nou non konplÃ¨ w ak dat nesans ou tanpri? (Ask for Name/DOB)",
     "Tanpri, Ã¨ske w ka voye yon mesaj vwa pou eksplike ka w la pi byen? (Ask for Voice Note)",
     "Youn nan ajan imigrasyon nou yo ap kontakte w byento. (Immigration Follow-up)",
@@ -923,7 +923,7 @@ function App() {
                     let replies = [];
                     if (dept.includes('immigration')) {
                       replies = [
-                        "Our address is 2020 Brice Rd, Reynoldsburg, OH 43068.",
+                        "Our address is 2020 Brice Rd, Columbus, OH 43068.",
                         "What is your Alien Registration Number (A-Number)?",
                         "Are you inquiring about TPS, Asylum, or a Work Permit?",
                         "Please bring your passport and any immigration documents to your appointment.",
@@ -934,7 +934,7 @@ function App() {
                       ];
                     } else if (dept.includes('educational')) {
                       replies = [
-                        "Our address is 2020 Brice Rd, Reynoldsburg, OH 43068.",
+                        "Our address is 2020 Brice Rd, Columbus, OH 43068.",
                         "What is your current English speaking level (Beginner/Intermediate/Advanced)?",
                         "Our Educational Programs classes are held on Tuesday and Thursday evenings.",
                         "Would you like to register for the next Educational Programs session?",
@@ -944,7 +944,7 @@ function App() {
                       ];
                     } else if (dept.includes('health')) {
                       replies = [
-                        "Our address is 2020 Brice Rd, Reynoldsburg, OH 43068.",
+                        "Our address is 2020 Brice Rd, Columbus, OH 43068.",
                         "Do you have any current medical insurance (Medicaid/Medicare)?",
                         "We can help you schedule an appointment with a local clinic.",
                         "Is this a medical emergency? If yes, please call 911.",
@@ -954,7 +954,7 @@ function App() {
                       ];
                     } else if (dept.includes('cultural')) {
                       replies = [
-                        "Our address is 2020 Brice Rd, Reynoldsburg, OH 43068.",
+                        "Our address is 2020 Brice Rd, Columbus, OH 43068.",
                         "Are you interested in our upcoming community events?",
                         "We offer cultural orientation sessions every month.",
                         "Would you like to volunteer with Haconet?",
@@ -963,7 +963,7 @@ function App() {
                       ];
                     } else if (dept.includes('social services')) {
                       replies = [
-                        "Our address is 2020 Brice Rd, Reynoldsburg, OH 43068.",
+                        "Our address is 2020 Brice Rd, Columbus, OH 43068.",
                         "How can our social services team assist you?",
                         "We can help with applying for benefits and local assistance programs.",
                         "Would you like to schedule an appointment with a social worker?",
@@ -972,7 +972,7 @@ function App() {
                     } else {
                       // General / Other
                       replies = [
-                        "Our address is 2020 Brice Rd, Reynoldsburg, OH 43068.",
+                        "Our address is 2020 Brice Rd, Columbus, OH 43068.",
                         "How can Haconet assist you today?",
                         "Our office hours are Monday to Friday, 9am to 5pm.",
                         "Could you please provide your full name?",
