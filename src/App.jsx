@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { createClient } from '@supabase/supabase-js';
-import { Send, User, CheckCircle, Clock, Volume2, Megaphone, Info, Users, Download, ArrowLeft, Paperclip, BarChart, LogOut, Lock, MessageSquarePlus } from 'lucide-react';
+import { Send, User, CheckCircle, Clock, Volume2, Megaphone, Info, Users, Download, ArrowLeft, Paperclip, BarChart, LogOut, Lock, MessageSquarePlus, Briefcase } from 'lucide-react';
 import './App.css';
+import ManagementTools from './ManagementTools';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_KEY;
@@ -681,6 +682,9 @@ function App() {
                   <User size={16} /> Manage Staff
                 </button>
               )}
+              <button className="btn-secondary" onClick={() => setCurrentView('tools')} style={{marginRight: 8}}>
+                <Briefcase size={16} /> Tools
+              </button>
               <button className="btn-secondary" onClick={() => setCurrentView('analytics')} style={{marginRight: 8}}>
                 <BarChart size={16} /> Analytics
               </button>
@@ -1349,6 +1353,11 @@ function App() {
             </div>
           )}
         </div>
+      )}
+
+      {/* MANAGEMENT TOOLS VIEW */}
+      {currentView === 'tools' && (
+        <ManagementTools />
       )}
 
       {/* ANALYTICS VIEW */}
