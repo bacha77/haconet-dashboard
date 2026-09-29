@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Briefcase, Calendar as CalendarIcon, BookOpen, CalendarDays, CheckCircle, Plus, Users, Search } from 'lucide-react';
+import { Briefcase, Calendar as CalendarIcon, BookOpen, CalendarDays, CheckCircle, Plus, Users, Search, Clock, Package, Network, FileText, Printer } from 'lucide-react';
 
 export default function ManagementTools() {
   const [activeTab, setActiveTab] = useState('tasks');
@@ -10,6 +10,11 @@ export default function ManagementTools() {
   const [resources, setResources] = useState(() => JSON.parse(localStorage.getItem('haconet_resources')) || []);
   const [shifts, setShifts] = useState(() => JSON.parse(localStorage.getItem('haconet_shifts')) || []);
   const [appointments, setAppointments] = useState(() => JSON.parse(localStorage.getItem('haconet_appointments')) || []);
+  
+  // New States
+  const [timesheets, setTimesheets] = useState(() => JSON.parse(localStorage.getItem('haconet_timesheets')) || []);
+  const [inventory, setInventory] = useState(() => JSON.parse(localStorage.getItem('haconet_inventory')) || []);
+  const [partners, setPartners] = useState(() => JSON.parse(localStorage.getItem('haconet_partners')) || []);
   useEffect(() => {
     localStorage.setItem('haconet_tasks', JSON.stringify(tasks));
   }, [tasks]);
@@ -70,6 +75,18 @@ export default function ManagementTools() {
     localStorage.setItem('haconet_appointments', JSON.stringify(appointments));
   }, [appointments]);
 
+  useEffect(() => {
+    localStorage.setItem('haconet_timesheets', JSON.stringify(timesheets));
+  }, [timesheets]);
+
+  useEffect(() => {
+    localStorage.setItem('haconet_inventory', JSON.stringify(inventory));
+  }, [inventory]);
+
+  useEffect(() => {
+    localStorage.setItem('haconet_partners', JSON.stringify(partners));
+  }, [partners]);
+
   const addShift = (e) => {
     e.preventDefault();
     const formData = new FormData(e.target);
@@ -96,6 +113,108 @@ export default function ManagementTools() {
     };
     setAppointments([...appointments, newAppointment]);
     e.target.reset();
+  };
+
+  const addTimesheet = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const newTimesheet = {
+      id: Date.now(),
+      volunteerName: formData.get('volunteerName'),
+      date: formData.get('date'),
+      hours: parseFloat(formData.get('hours')),
+      notes: formData.get('notes')
+    };
+    setTimesheets([...timesheets, newTimesheet]);
+    e.target.reset();
+  };
+
+  const addInventory = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const newItem = {
+      id: Date.now(),
+      itemName: formData.get('itemName'),
+      quantity: parseInt(formData.get('quantity')),
+      category: formData.get('category')
+    };
+    setInventory([...inventory, newItem]);
+    e.target.reset();
+  };
+
+  const addPartner = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const newPartner = {
+      id: Date.now(),
+      agencyName: formData.get('agencyName'),
+      contactName: formData.get('contactName'),
+      phone: formData.get('phone'),
+      email: formData.get('email')
+    };
+    setPartners([...partners, newPartner]);
+    e.target.reset();
+  };
+
+  const handlePrintDocument = (docType) => {
+    const clientName = prompt("Enter the Client's Name for the Document:");
+    if (!clientName) return;
+    
+    let content = "";
+    const dateStr = new Date().toLocaleDateString();
+    if (docType === 'proof_of_service') {
+      content = `
+        <div style="font-family: Arial; padding: 40px; line-height: 1.6;">
+          <h1 style="color: #1e3a8a; text-align: center;">HACONET INC.</h1>
+          <p style="text-align: center; color: #64748b;">Providing Community Support Services</p>
+          <hr style="margin: 30px 0; border: 1px solid #e2e8f0;"/>
+          <h2 style="text-align: center;">Proof of Service / Verification</h2>
+          <br/>
+          <p><strong>Date:</strong> ${dateStr}</p>
+          <p><strong>To Whom It May Concern,</strong></p>
+          <p>This letter is to verify that <strong>${clientName}</strong> is actively receiving services from Haconet Inc. We provide assistance in areas including Immigration, Educational Programs, Social Services, and Health resources.</p>
+          <br/>
+          <p>If you require further verification, please contact our office.</p>
+          <br/>
+          <p>Sincerely,</p>
+          <br/><br/>
+          <p>_______________________</p>
+          <p><strong>Haconet Staff</strong></p>
+        </div>
+      `;
+    } else if (docType === 'referral') {
+      content = `
+        <div style="font-family: Arial; padding: 40px; line-height: 1.6;">
+          <h1 style="color: #1e3a8a; text-align: center;">HACONET INC.</h1>
+          <p style="text-align: center; color: #64748b;">Providing Community Support Services</p>
+          <hr style="margin: 30px 0; border: 1px solid #e2e8f0;"/>
+          <h2 style="text-align: center;">Agency Referral Letter</h2>
+          <br/>
+          <p><strong>Date:</strong> ${dateStr}</p>
+          <p><strong>Client Name:</strong> ${clientName}</p>
+          <br/>
+          <p><strong>Dear Partner Agency,</strong></p>
+          <p>We are referring <strong>${clientName}</strong> to your organization for additional assistance that falls outside of our direct scope of services. They have been vetted by our intake team.</p>
+          <p>Please provide them with the necessary support and coordinate with our case managers if further documentation is required.</p>
+          <br/>
+          <p>Thank you for your partnership in supporting our community.</p>
+          <br/>
+          <p>Sincerely,</p>
+          <br/><br/>
+          <p>_______________________</p>
+          <p><strong>Haconet Staff</strong></p>
+        </div>
+      `;
+    }
+
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write('<html><head><title>Print Document</title></head><body>');
+    printWindow.document.write(content);
+    printWindow.document.write('</body></html>');
+    printWindow.document.close();
+    printWindow.setTimeout(() => {
+      printWindow.print();
+    }, 500);
   };
 
   return (
@@ -195,6 +314,74 @@ export default function ManagementTools() {
               cursor: 'pointer'
             }}>
             <CalendarDays size={18} /> Appointments
+          </button>
+
+          <button 
+            onClick={() => setActiveTab('timesheets')}
+            style={{ 
+              padding: '12px 16px', 
+              textAlign: 'left', 
+              background: activeTab === 'timesheets' ? 'rgba(56,189,248,0.2)' : 'transparent',
+              border: activeTab === 'timesheets' ? '1px solid rgba(56,189,248,0.5)' : '1px solid transparent',
+              color: activeTab === 'timesheets' ? '#7dd3fc' : '#cbd5e1',
+              borderRadius: '8px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              cursor: 'pointer'
+            }}>
+            <Clock size={18} /> Vol. Timesheets
+          </button>
+
+          <button 
+            onClick={() => setActiveTab('inventory')}
+            style={{ 
+              padding: '12px 16px', 
+              textAlign: 'left', 
+              background: activeTab === 'inventory' ? 'rgba(251,146,60,0.2)' : 'transparent',
+              border: activeTab === 'inventory' ? '1px solid rgba(251,146,60,0.5)' : '1px solid transparent',
+              color: activeTab === 'inventory' ? '#fdba74' : '#cbd5e1',
+              borderRadius: '8px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              cursor: 'pointer'
+            }}>
+            <Package size={18} /> Inventory Manager
+          </button>
+
+          <button 
+            onClick={() => setActiveTab('partners')}
+            style={{ 
+              padding: '12px 16px', 
+              textAlign: 'left', 
+              background: activeTab === 'partners' ? 'rgba(163,230,53,0.2)' : 'transparent',
+              border: activeTab === 'partners' ? '1px solid rgba(163,230,53,0.5)' : '1px solid transparent',
+              color: activeTab === 'partners' ? '#bef264' : '#cbd5e1',
+              borderRadius: '8px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              cursor: 'pointer'
+            }}>
+            <Network size={18} /> Partner Directory
+          </button>
+
+          <button 
+            onClick={() => setActiveTab('documents')}
+            style={{ 
+              padding: '12px 16px', 
+              textAlign: 'left', 
+              background: activeTab === 'documents' ? 'rgba(244,114,182,0.2)' : 'transparent',
+              border: activeTab === 'documents' ? '1px solid rgba(244,114,182,0.5)' : '1px solid transparent',
+              color: activeTab === 'documents' ? '#fbcfe8' : '#cbd5e1',
+              borderRadius: '8px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              cursor: 'pointer'
+            }}>
+            <FileText size={18} /> Document Generator
           </button>
         </div>
 
@@ -365,6 +552,120 @@ export default function ManagementTools() {
             </div>
           )}
 
+          {activeTab === 'timesheets' && (
+            <div>
+              <h3 style={{ fontSize: '20px', marginBottom: '24px', color: '#7dd3fc', display: 'flex', alignItems: 'center', gap: '8px' }}><Clock size={20} /> Volunteer Timesheets</h3>
+              
+              <form onSubmit={addTimesheet} style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 0.5fr 2fr auto', gap: '12px', marginBottom: '32px' }}>
+                <input name="volunteerName" placeholder="Volunteer Name" required style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.3)', color: 'white' }} />
+                <input name="date" type="date" required style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.3)', color: 'white' }} />
+                <input name="hours" type="number" step="0.5" placeholder="Hours" required style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.3)', color: 'white' }} />
+                <input name="notes" placeholder="Work Description" required style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.3)', color: 'white' }} />
+                <button type="submit" style={{ padding: '10px 20px', background: '#0284c7', color: 'white', borderRadius: '8px', border: 'none', cursor: 'pointer' }}><Plus size={16} /></button>
+              </form>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {timesheets.length === 0 ? <p style={{ opacity: 0.5 }}>No timesheets logged.</p> : timesheets.map(ts => (
+                  <div key={ts.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '16px', background: 'rgba(56,189,248,0.1)', borderRadius: '8px', border: '1px solid rgba(56,189,248,0.3)' }}>
+                    <div>
+                      <div style={{ fontWeight: 'bold', color: 'white', marginBottom: '4px' }}>{ts.volunteerName}</div>
+                      <div style={{ fontSize: '13px', opacity: 0.8 }}>{ts.notes}</div>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                      <div style={{ fontSize: '16px', color: '#7dd3fc', fontWeight: 'bold' }}>{ts.hours} hrs</div>
+                      <div style={{ fontSize: '12px', opacity: 0.7 }}>{ts.date}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'inventory' && (
+            <div>
+              <h3 style={{ fontSize: '20px', marginBottom: '24px', color: '#fdba74', display: 'flex', alignItems: 'center', gap: '8px' }}><Package size={20} /> Inventory Manager</h3>
+              
+              <form onSubmit={addInventory} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr auto', gap: '12px', marginBottom: '32px' }}>
+                <input name="itemName" placeholder="Item Name (e.g. Winter Coats)" required style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.3)', color: 'white' }} />
+                <input name="quantity" type="number" placeholder="Quantity" required style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.3)', color: 'white' }} />
+                <select name="category" required style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.3)', color: 'white' }}>
+                  <option value="" disabled selected>Category</option>
+                  <option value="Clothing">Clothing</option>
+                  <option value="Food">Food</option>
+                  <option value="School Supplies">School Supplies</option>
+                  <option value="Other">Other</option>
+                </select>
+                <button type="submit" style={{ padding: '10px 20px', background: '#ea580c', color: 'white', borderRadius: '8px', border: 'none', cursor: 'pointer' }}><Plus size={16} /></button>
+              </form>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}>
+                {inventory.length === 0 ? <p style={{ opacity: 0.5, gridColumn: '1 / -1' }}>No inventory items.</p> : inventory.map(item => (
+                  <div key={item.id} style={{ padding: '16px', background: 'rgba(251,146,60,0.1)', borderRadius: '8px', border: '1px solid rgba(251,146,60,0.3)', textAlign: 'center' }}>
+                    <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#fdba74', marginBottom: '8px' }}>{item.quantity}</div>
+                    <div style={{ fontWeight: 'bold', color: 'white', marginBottom: '4px' }}>{item.itemName}</div>
+                    <div style={{ fontSize: '12px', opacity: 0.7, textTransform: 'uppercase' }}>{item.category}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'partners' && (
+            <div>
+              <h3 style={{ fontSize: '20px', marginBottom: '24px', color: '#bef264', display: 'flex', alignItems: 'center', gap: '8px' }}><Network size={20} /> Partner Directory</h3>
+              
+              <form onSubmit={addPartner} style={{ display: 'grid', gridTemplateColumns: '1.5fr 1.5fr 1fr 1.5fr auto', gap: '12px', marginBottom: '32px' }}>
+                <input name="agencyName" placeholder="Agency / Partner Name" required style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.3)', color: 'white' }} />
+                <input name="contactName" placeholder="Contact Person" required style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.3)', color: 'white' }} />
+                <input name="phone" placeholder="Phone" required style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.3)', color: 'white' }} />
+                <input name="email" type="email" placeholder="Email" required style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.3)', color: 'white' }} />
+                <button type="submit" style={{ padding: '10px 20px', background: '#65a30d', color: 'white', borderRadius: '8px', border: 'none', cursor: 'pointer' }}><Plus size={16} /></button>
+              </form>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {partners.length === 0 ? <p style={{ opacity: 0.5 }}>No partners added.</p> : partners.map(partner => (
+                  <div key={partner.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '16px', background: 'rgba(163,230,53,0.1)', borderRadius: '8px', border: '1px solid rgba(163,230,53,0.3)' }}>
+                    <div>
+                      <div style={{ fontWeight: 'bold', color: 'white', marginBottom: '4px', fontSize: '16px' }}>{partner.agencyName}</div>
+                      <div style={{ fontSize: '14px', color: '#bef264' }}>{partner.contactName}</div>
+                    </div>
+                    <div style={{ textAlign: 'right', fontSize: '13px', opacity: 0.9 }}>
+                      <div>{partner.phone}</div>
+                      <div>{partner.email}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'documents' && (
+            <div>
+              <h3 style={{ fontSize: '20px', marginBottom: '24px', color: '#fbcfe8', display: 'flex', alignItems: 'center', gap: '8px' }}><FileText size={20} /> Document Generator</h3>
+              
+              <p style={{ opacity: 0.8, marginBottom: '24px' }}>Generate official, printable PDF letters for clients.</p>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+                <div style={{ padding: '24px', background: 'rgba(244,114,182,0.1)', borderRadius: '12px', border: '1px solid rgba(244,114,182,0.3)', textAlign: 'center' }}>
+                  <FileText size={32} color="#fbcfe8" style={{ marginBottom: '16px' }} />
+                  <h4 style={{ color: 'white', marginBottom: '8px', fontSize: '18px' }}>Proof of Service Letter</h4>
+                  <p style={{ fontSize: '13px', opacity: 0.7, marginBottom: '24px' }}>An official letter verifying that the client is receiving support services from Haconet.</p>
+                  <button onClick={() => handlePrintDocument('proof_of_service')} style={{ width: '100%', padding: '12px', background: '#db2777', color: 'white', borderRadius: '8px', border: 'none', cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}>
+                    <Printer size={16} /> Generate Letter
+                  </button>
+                </div>
+
+                <div style={{ padding: '24px', background: 'rgba(244,114,182,0.1)', borderRadius: '12px', border: '1px solid rgba(244,114,182,0.3)', textAlign: 'center' }}>
+                  <FileText size={32} color="#fbcfe8" style={{ marginBottom: '16px' }} />
+                  <h4 style={{ color: 'white', marginBottom: '8px', fontSize: '18px' }}>Agency Referral Letter</h4>
+                  <p style={{ fontSize: '13px', opacity: 0.7, marginBottom: '24px' }}>An official referral letter to send a vetted client to a partner organization.</p>
+                  <button onClick={() => handlePrintDocument('referral')} style={{ width: '100%', padding: '12px', background: '#db2777', color: 'white', borderRadius: '8px', border: 'none', cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}>
+                    <Printer size={16} /> Generate Letter
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
