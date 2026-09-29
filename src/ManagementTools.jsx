@@ -278,6 +278,100 @@ export default function ManagementTools() {
           ${footerHtml}
         </div>
       `;
+    } else if (docType === 'donation_receipt') {
+      const donorName = prompt("Enter the Donor's Name:");
+      const donationDescription = prompt("Enter a description of the donated items (e.g., 5 Winter Coats):");
+      
+      content = `
+        <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 40px; color: #1e293b; background: white; min-height: 100vh; box-sizing: border-box;">
+          ${headerHtml}
+          
+          <div style="text-align: right; margin-bottom: 40px; font-size: 14px;">
+            <strong>Date:</strong> ${dateStr}
+          </div>
+          
+          <h2 style="text-align: center; font-size: 20px; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 40px; color: #0f172a;">In-Kind Donation Receipt</h2>
+          
+          <div style="font-size: 15px; line-height: 1.8; margin-bottom: 40px;">
+            <p style="margin-bottom: 20px;"><strong>Donor Name:</strong> ${donorName || '_________________________________'}</p>
+            
+            <p style="margin-bottom: 20px; text-align: justify;">
+              Thank you for your generous contribution to the <strong>Haitian Community Network (Haconet Inc.)</strong>. Your support helps us continue our mission of providing essential services and resources to our community.
+            </p>
+            
+            <div style="background: #f8fafc; padding: 20px; border: 1px solid #e2e8f0; margin-bottom: 20px;">
+              <p style="margin: 0 0 10px 0;"><strong>Description of Donated Items:</strong></p>
+              <p style="margin: 0; font-size: 16px;">${donationDescription || '_________________________________________________________________'}</p>
+            </div>
+            
+            <p style="margin-bottom: 20px; text-align: justify; font-size: 13px; color: #475569;">
+              <em>Haconet Inc. is a registered non-profit organization. We did not provide any goods or services in whole or partial consideration for this donation. Please keep this receipt for your tax records. The IRS requires that the donor estimate the fair market value of the items donated.</em>
+            </p>
+          </div>
+          
+          <div style="margin-top: 60px;">
+            <p style="margin-bottom: 40px;">Authorized By,</p>
+            <div style="width: 250px; border-bottom: 1px solid #000; margin-bottom: 10px;"></div>
+            <p style="margin: 0; font-weight: bold; font-size: 16px;">${staffName}</p>
+            <p style="margin: 5px 0 0 0; color: #64748b; font-size: 14px;">Haitian Community Network Representative</p>
+          </div>
+          
+          ${footerHtml}
+        </div>
+      `;
+    } else if (docType === 'financial_assistance') {
+      content = `
+        <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 40px; color: #1e293b; background: white; min-height: 100vh; box-sizing: border-box;">
+          ${headerHtml}
+          
+          <h2 style="text-align: center; font-size: 20px; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 30px; color: #0f172a;">Financial Assistance Application</h2>
+          
+          <div style="font-size: 14px; line-height: 1.6; margin-bottom: 30px;">
+            <p style="margin-bottom: 20px;">Please complete this form accurately. Providing false information may result in denial of assistance.</p>
+            
+            <h3 style="font-size: 16px; border-bottom: 1px solid #cbd5e1; padding-bottom: 5px; margin-bottom: 15px;">Part 1: Applicant Information</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+              <div><strong>Applicant Name:</strong> ${clientName || '___________________________'}</div>
+              <div><strong>Date:</strong> ${dateStr}</div>
+              <div><strong>Phone Number:</strong> ___________________________</div>
+              <div><strong>Email:</strong> ___________________________</div>
+              <div style="grid-column: 1 / -1;"><strong>Address:</strong> ______________________________________________________________</div>
+            </div>
+            
+            <h3 style="font-size: 16px; border-bottom: 1px solid #cbd5e1; padding-bottom: 5px; margin-bottom: 15px;">Part 2: Household & Income</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+              <div><strong>Number of Adults in Household:</strong> _______</div>
+              <div><strong>Number of Children:</strong> _______</div>
+              <div><strong>Current Employment Status:</strong> ___________________</div>
+              <div><strong>Total Monthly Household Income: $</strong> ___________</div>
+            </div>
+            
+            <h3 style="font-size: 16px; border-bottom: 1px solid #cbd5e1; padding-bottom: 5px; margin-bottom: 15px;">Part 3: Request for Assistance</h3>
+            <p style="margin-bottom: 10px;"><strong>Type of Assistance Requested:</strong></p>
+            <p style="margin-bottom: 15px;">[ ] Rent/Mortgage &nbsp;&nbsp; [ ] Utilities &nbsp;&nbsp; [ ] Medical &nbsp;&nbsp; [ ] Food/Groceries &nbsp;&nbsp; [ ] Other: _____________</p>
+            <p style="margin-bottom: 10px;"><strong>Briefly describe the hardship or reason for this request:</strong></p>
+            <div style="border: 1px solid #94a3b8; height: 100px; margin-bottom: 20px;"></div>
+            
+            <h3 style="font-size: 16px; border-bottom: 1px solid #cbd5e1; padding-bottom: 5px; margin-bottom: 15px;">Part 4: Declaration</h3>
+            <p style="text-align: justify; margin-bottom: 30px;">
+              I declare that the information provided above is true and correct to the best of my knowledge. I understand that Haconet Inc. may verify this information and that assistance is subject to available funding and eligibility criteria.
+            </p>
+            
+            <div style="display: flex; justify-content: space-between; margin-top: 40px;">
+              <div style="width: 45%;">
+                <div style="border-bottom: 1px solid #000; height: 30px; margin-bottom: 10px;"></div>
+                <p style="margin: 0; font-weight: bold;">Applicant Signature</p>
+              </div>
+              <div style="width: 45%;">
+                <div style="border-bottom: 1px solid #000; height: 30px; margin-bottom: 10px;"></div>
+                <p style="margin: 0; font-weight: bold;">Staff Reviewer (${staffName || '___________'})</p>
+              </div>
+            </div>
+          </div>
+          
+          ${footerHtml}
+        </div>
+      `;
     }
 
     const printWindow = window.open('', '_blank');
@@ -748,6 +842,23 @@ export default function ManagementTools() {
                   <p style={{ fontSize: '13px', opacity: 0.7, marginBottom: '24px' }}>An official referral letter to send a vetted client to a partner organization.</p>
                   <button onClick={() => handlePrintDocument('referral')} style={{ width: '100%', padding: '12px', background: '#db2777', color: 'white', borderRadius: '8px', border: 'none', cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}>
                     <Printer size={16} /> Generate Letter
+                  </button>
+                </div>
+                <div style={{ padding: '24px', background: 'rgba(244,114,182,0.1)', borderRadius: '12px', border: '1px solid rgba(244,114,182,0.3)', textAlign: 'center' }}>
+                  <FileText size={32} color="#fbcfe8" style={{ marginBottom: '16px' }} />
+                  <h4 style={{ color: 'white', marginBottom: '8px', fontSize: '18px' }}>In-Kind Donation Receipt</h4>
+                  <p style={{ fontSize: '13px', opacity: 0.7, marginBottom: '24px' }}>A generated tax-deductible receipt for donors who drop off physical goods.</p>
+                  <button onClick={() => handlePrintDocument('donation_receipt')} style={{ width: '100%', padding: '12px', background: '#db2777', color: 'white', borderRadius: '8px', border: 'none', cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}>
+                    <Printer size={16} /> Generate Receipt
+                  </button>
+                </div>
+
+                <div style={{ padding: '24px', background: 'rgba(244,114,182,0.1)', borderRadius: '12px', border: '1px solid rgba(244,114,182,0.3)', textAlign: 'center' }}>
+                  <FileText size={32} color="#fbcfe8" style={{ marginBottom: '16px' }} />
+                  <h4 style={{ color: 'white', marginBottom: '8px', fontSize: '18px' }}>Financial Assistance</h4>
+                  <p style={{ fontSize: '13px', opacity: 0.7, marginBottom: '24px' }}>A blank printable form for clients to fill out when requesting financial aid.</p>
+                  <button onClick={() => handlePrintDocument('financial_assistance')} style={{ width: '100%', padding: '12px', background: '#db2777', color: 'white', borderRadius: '8px', border: 'none', cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}>
+                    <Printer size={16} /> Print Form
                   </button>
                 </div>
               </div>
