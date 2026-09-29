@@ -166,11 +166,17 @@ export default function ManagementTools() {
     let content = "";
     const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
     
+    const baseUrl = window.location.origin + window.location.pathname;
+    const logoUrl = baseUrl.endsWith('/') ? baseUrl + 'logo.jpg.jpg' : baseUrl + '/logo.jpg.jpg';
+    
     const headerHtml = `
       <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1e3a8a; padding-bottom: 20px; margin-bottom: 40px;">
-        <div>
-          <h1 style="color: #1e3a8a; margin: 0; font-size: 28px; font-weight: bold; letter-spacing: 1px;">HAITIAN COMMUNITY NETWORK</h1>
-          <p style="margin: 5px 0 0 0; color: #64748b; font-size: 14px; text-transform: uppercase; letter-spacing: 2px;">Empowering Our Community</p>
+        <div style="display: flex; align-items: center; gap: 20px;">
+          <img src="${logoUrl}" alt="Logo" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover;" />
+          <div>
+            <h1 style="color: #1e3a8a; margin: 0; font-size: 28px; font-weight: bold; letter-spacing: 1px;">HAITIAN COMMUNITY NETWORK</h1>
+            <p style="margin: 5px 0 0 0; color: #64748b; font-size: 14px; text-transform: uppercase; letter-spacing: 2px;">Empowering Our Community</p>
+          </div>
         </div>
         <div style="text-align: right; color: #334155; font-size: 13px; line-height: 1.5;">
           <strong>Haconet Inc.</strong><br/>
