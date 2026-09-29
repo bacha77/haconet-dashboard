@@ -8,7 +8,8 @@ export default function ManagementTools() {
   const [tasks, setTasks] = useState(() => JSON.parse(localStorage.getItem('haconet_tasks')) || []);
   const [events, setEvents] = useState(() => JSON.parse(localStorage.getItem('haconet_events')) || []);
   const [resources, setResources] = useState(() => JSON.parse(localStorage.getItem('haconet_resources')) || []);
-
+  const [shifts, setShifts] = useState(() => JSON.parse(localStorage.getItem('haconet_shifts')) || []);
+  const [appointments, setAppointments] = useState(() => JSON.parse(localStorage.getItem('haconet_appointments')) || []);
   useEffect(() => {
     localStorage.setItem('haconet_tasks', JSON.stringify(tasks));
   }, [tasks]);
@@ -58,6 +59,42 @@ export default function ManagementTools() {
       category: formData.get('category')
     };
     setResources([...resources, newResource]);
+    e.target.reset();
+  };
+
+  useEffect(() => {
+    localStorage.setItem('haconet_shifts', JSON.stringify(shifts));
+  }, [shifts]);
+
+  useEffect(() => {
+    localStorage.setItem('haconet_appointments', JSON.stringify(appointments));
+  }, [appointments]);
+
+  const addShift = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const newShift = {
+      id: Date.now(),
+      staffName: formData.get('staffName'),
+      day: formData.get('day'),
+      timeBlock: formData.get('timeBlock'),
+      role: formData.get('role')
+    };
+    setShifts([...shifts, newShift]);
+    e.target.reset();
+  };
+
+  const addAppointment = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const newAppointment = {
+      id: Date.now(),
+      clientName: formData.get('clientName'),
+      date: formData.get('date'),
+      reason: formData.get('reason'),
+      status: 'Scheduled'
+    };
+    setAppointments([...appointments, newAppointment]);
     e.target.reset();
   };
 
@@ -224,9 +261,46 @@ export default function ManagementTools() {
           {activeTab === 'schedule' && (
             <div>
               <h3 style={{ fontSize: '20px', marginBottom: '24px', color: '#fcd34d', display: 'flex', alignItems: 'center', gap: '8px' }}><Users size={20} /> Staff Scheduler</h3>
-              <div style={{ textAlign: 'center', padding: '64px 24px', opacity: 0.7 }}>
-                <CalendarIcon size={48} style={{ marginBottom: '16px', opacity: 0.5 }} />
-                <p>A full drag-and-drop calendar view will be implemented here for assigning weekly volunteer shifts.</p>
+              
+              <form onSubmit={addShift} style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 1fr 1fr auto', gap: '12px', marginBottom: '32px' }}>
+                <input name="staffName" placeholder="Staff/Volunteer Name" required style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.3)', color: 'white' }} />
+                <select name="day" required style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.3)', color: 'white' }}>
+                  <option value="" disabled selected>Select Day</option>
+                  <option value="Monday">Monday</option>
+                  <option value="Tuesday">Tuesday</option>
+                  <option value="Wednesday">Wednesday</option>
+                  <option value="Thursday">Thursday</option>
+                  <option value="Friday">Friday</option>
+                </select>
+                <select name="timeBlock" required style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.3)', color: 'white' }}>
+                  <option value="" disabled selected>Select Shift</option>
+                  <option value="Morning (9AM - 1PM)">Morning (9AM - 1PM)</option>
+                  <option value="Afternoon (1PM - 5PM)">Afternoon (1PM - 5PM)</option>
+                  <option value="Full Day (9AM - 5PM)">Full Day (9AM - 5PM)</option>
+                </select>
+                <input name="role" placeholder="Role/Department" required style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.3)', color: 'white' }} />
+                <button type="submit" style={{ padding: '10px 20px', background: '#f59e0b', color: 'white', borderRadius: '8px', border: 'none', cursor: 'pointer' }}><Plus size={16} /></button>
+              </form>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '16px' }}>
+                {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].map(day => (
+                  <div key={day} style={{ background: 'rgba(255,255,255,0.05)', borderRadius: '12px', padding: '16px', border: '1px solid rgba(255,255,255,0.1)' }}>
+                    <h4 style={{ color: '#fcd34d', borderBottom: '1px solid rgba(245,158,11,0.3)', paddingBottom: '8px', marginBottom: '12px', textAlign: 'center' }}>{day}</h4>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      {shifts.filter(s => s.day === day).length === 0 ? (
+                        <div style={{ fontSize: '12px', opacity: 0.5, textAlign: 'center', padding: '8px 0' }}>No shifts assigned.</div>
+                      ) : (
+                        shifts.filter(s => s.day === day).map(shift => (
+                          <div key={shift.id} style={{ background: 'rgba(245,158,11,0.1)', padding: '10px', borderRadius: '8px', fontSize: '13px', borderLeft: '3px solid #f59e0b' }}>
+                            <div style={{ fontWeight: 'bold', color: 'white', marginBottom: '4px' }}>{shift.staffName}</div>
+                            <div style={{ color: '#fcd34d', marginBottom: '4px' }}>{shift.timeBlock}</div>
+                            <div style={{ opacity: 0.8, fontSize: '11px', textTransform: 'uppercase' }}>{shift.role}</div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           )}
@@ -264,9 +338,29 @@ export default function ManagementTools() {
           {activeTab === 'appointments' && (
             <div>
               <h3 style={{ fontSize: '20px', marginBottom: '24px', color: '#f9a8d4', display: 'flex', alignItems: 'center', gap: '8px' }}><CalendarDays size={20} /> Appointment Booking</h3>
-              <div style={{ textAlign: 'center', padding: '64px 24px', opacity: 0.7 }}>
-                <Clock size={48} style={{ marginBottom: '16px', opacity: 0.5 }} />
-                <p>Client self-serve appointment booking calendar integration will live here.</p>
+              
+              <form onSubmit={addAppointment} style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 2fr auto', gap: '12px', marginBottom: '32px' }}>
+                <input name="clientName" placeholder="Client Name" required style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.3)', color: 'white' }} />
+                <input name="date" type="datetime-local" required style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.3)', color: 'white' }} />
+                <input name="reason" placeholder="Reason for Appointment (e.g. Legal Consultation)" required style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.3)', color: 'white' }} />
+                <button type="submit" style={{ padding: '10px 20px', background: '#ec4899', color: 'white', borderRadius: '8px', border: 'none', cursor: 'pointer' }}><Plus size={16} /></button>
+              </form>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {appointments.length === 0 ? <p style={{ opacity: 0.5 }}>No appointments scheduled.</p> : appointments.map(appt => (
+                  <div key={appt.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '16px', background: 'rgba(236,72,153,0.1)', borderRadius: '8px', border: '1px solid rgba(236,72,153,0.3)' }}>
+                    <div>
+                      <div style={{ fontWeight: 'bold', color: 'white', marginBottom: '4px', fontSize: '16px' }}>{appt.clientName}</div>
+                      <div style={{ fontSize: '13px', opacity: 0.8 }}>{appt.reason}</div>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                      <div style={{ fontSize: '14px', color: '#f9a8d4', marginBottom: '8px' }}>{new Date(appt.date).toLocaleString()}</div>
+                      <span style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px', color: '#fdf2f8', background: appt.status === 'Scheduled' ? 'rgba(236,72,153,0.4)' : 'rgba(255,255,255,0.2)', padding: '2px 8px', borderRadius: '12px' }}>
+                        {appt.status}
+                      </span>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           )}
