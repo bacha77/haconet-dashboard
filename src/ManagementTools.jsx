@@ -639,6 +639,8 @@ export default function ManagementTools() {
                   <option value="Wednesday">Wednesday</option>
                   <option value="Thursday">Thursday</option>
                   <option value="Friday">Friday</option>
+                  <option value="Saturday">Saturday</option>
+                  <option value="Sunday">Sunday</option>
                 </select>
                 <select name="timeBlock" required style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.3)', color: 'white' }}>
                   <option value="" disabled selected>Select Shift</option>
@@ -650,8 +652,8 @@ export default function ManagementTools() {
                 <button type="submit" style={{ padding: '10px 20px', background: '#f59e0b', color: 'white', borderRadius: '8px', border: 'none', cursor: 'pointer' }}><Plus size={16} /></button>
               </form>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '16px' }}>
-                {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].map(day => (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '16px' }}>
+                {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map(day => (
                   <div key={day} style={{ background: 'rgba(255,255,255,0.05)', borderRadius: '12px', padding: '16px', border: '1px solid rgba(255,255,255,0.1)' }}>
                     <h4 style={{ color: '#fcd34d', borderBottom: '1px solid rgba(245,158,11,0.3)', paddingBottom: '8px', marginBottom: '12px', textAlign: 'center' }}>{day}</h4>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>

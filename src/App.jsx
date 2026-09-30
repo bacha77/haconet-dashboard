@@ -1075,7 +1075,7 @@ function App() {
                 </button>
 
                 <button 
-                  onClick={() => setCurrentView('intakes')}
+                  onClick={() => setCurrentView('directory')}
                   style={{ padding: '20px 30px', background: 'rgba(34, 197, 94, 0.1)', border: '1px solid rgba(34, 197, 94, 0.3)', borderRadius: '12px', color: 'white', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', transition: 'all 0.2s' }}
                   onMouseOver={(e) => e.currentTarget.style.background = 'rgba(34, 197, 94, 0.2)'}
                   onMouseOut={(e) => e.currentTarget.style.background = 'rgba(34, 197, 94, 0.1)'}
