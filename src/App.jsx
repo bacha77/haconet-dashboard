@@ -1049,8 +1049,18 @@ function App() {
           ) : (
           <div className="empty-state-glass" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: '30px' }}>
               <div style={{ textAlign: 'center' }}>
-                <h2 style={{ fontSize: '32px', marginBottom: '10px', background: 'linear-gradient(to right, #60a5fa, #c084fc)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Haconet Command Center</h2>
-                <p style={{ color: '#94a3b8', fontSize: '16px' }}>Select a conversation from the sidebar, or jump into your daily tasks.</p>
+                <h2 style={{ fontSize: '32px', marginBottom: '10px', background: 'linear-gradient(to right, #60a5fa, #c084fc)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+                  {departmentFilter === 'All' ? 'Haconet Command Center' : `${departmentFilter} Hub`}
+                </h2>
+                <p style={{ color: '#94a3b8', fontSize: '16px' }}>
+                  {departmentFilter === 'All' && 'Select a conversation from the sidebar, or jump into your daily tasks.'}
+                  {departmentFilter === 'Immigration' && 'Access Appointment Booking and Document Generators in Management Tools.'}
+                  {departmentFilter === 'Educational Programs' && 'Access Events & Workshops and Resource Library in Management Tools.'}
+                  {departmentFilter === 'Health' && 'Access Client Intakes and Partner Directory in Management Tools.'}
+                  {departmentFilter === 'Cultural' && 'Access Events & Workshops and Volunteer Timesheets in Management Tools.'}
+                  {departmentFilter === 'Social Services' && 'Access Financial Assistance and Inventory Manager in Management Tools.'}
+                  {departmentFilter === 'General' && 'Access Staff Scheduler and Tasks & Follow-ups in Management Tools.'}
+                </p>
               </div>
 
               <div style={{ display: 'flex', gap: '20px', marginTop: '20px' }}>
@@ -1466,12 +1476,20 @@ function App() {
             };
 
             const filedIntakes = Object.values(contacts).filter(c => {
+              if (departmentFilter !== 'All' && c.department !== departmentFilter) return false;
               if (!isWithinTimeframe(c.last_updated)) return false;
               // A contact is considered a "filed intake" if a staff member has saved it 
               // with a name or notes, distinguishing it from an untouched inbound text.
               return !!(c.first_name || c.last_name || c.notes);
             });
-            const filteredMessages = messages.filter(m => isWithinTimeframe(m.created_at));
+            const filteredMessages = messages.filter(m => {
+              if (!isWithinTimeframe(m.created_at)) return false;
+              if (departmentFilter !== 'All') {
+                const c = contacts[m.sender_number];
+                if (!c || c.department !== departmentFilter) return false;
+              }
+              return true;
+            });
 
             const answeredCallsCount = filteredMessages.filter(m => m.direction === 'inbound' && m.body?.startsWith('Call log: ')).length;
             const missedCallsCount = filteredMessages.filter(m => m.direction === 'inbound' && m.body?.toLowerCase().includes('voicemail')).length;
