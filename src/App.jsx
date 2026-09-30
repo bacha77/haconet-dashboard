@@ -650,7 +650,12 @@ function App() {
       
       {/* TOP HORIZONTAL NAV */}
       <header className="top-nav">
-        <div className="nav-brand">
+        <div 
+          className="nav-brand" 
+          onClick={() => { setActiveTab('analytics'); setDepartmentFilter('All'); }}
+          style={{ cursor: 'pointer' }}
+          title="Return to Homepage"
+        >
           <img src={`${import.meta.env.BASE_URL}logo.jpg.jpg`} alt="Haconet Logo" className="brand-logo" />
           <span>Haconet Inbox</span>
         </div>
