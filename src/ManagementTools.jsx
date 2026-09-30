@@ -107,6 +107,7 @@ export default function ManagementTools() {
     const newAppointment = {
       id: Date.now(),
       clientName: formData.get('clientName'),
+      staffName: formData.get('staffName'),
       date: formData.get('date'),
       reason: formData.get('reason'),
       status: 'Scheduled'
@@ -709,8 +710,9 @@ export default function ManagementTools() {
             <div>
               <h3 style={{ fontSize: '20px', marginBottom: '24px', color: '#f9a8d4', display: 'flex', alignItems: 'center', gap: '8px' }}><CalendarDays size={20} /> Appointment Booking</h3>
               
-              <form onSubmit={addAppointment} style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 2fr auto', gap: '12px', marginBottom: '32px' }}>
+              <form onSubmit={addAppointment} style={{ display: 'grid', gridTemplateColumns: '1.5fr 1.5fr 1fr 2fr auto', gap: '12px', marginBottom: '32px' }}>
                 <input name="clientName" placeholder="Client Name" required style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.3)', color: 'white' }} />
+                <input name="staffName" placeholder="Staff Member" required style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.3)', color: 'white' }} />
                 <input name="date" type="datetime-local" required style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.3)', color: 'white' }} />
                 <input name="reason" placeholder="Reason for Appointment (e.g. Legal Consultation)" required style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.3)', color: 'white' }} />
                 <button type="submit" style={{ padding: '10px 20px', background: '#ec4899', color: 'white', borderRadius: '8px', border: 'none', cursor: 'pointer' }}><Plus size={16} /></button>
@@ -721,7 +723,7 @@ export default function ManagementTools() {
                   <div key={appt.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '16px', background: 'rgba(236,72,153,0.1)', borderRadius: '8px', border: '1px solid rgba(236,72,153,0.3)' }}>
                     <div>
                       <div style={{ fontWeight: 'bold', color: 'white', marginBottom: '4px', fontSize: '16px' }}>{appt.clientName}</div>
-                      <div style={{ fontSize: '13px', opacity: 0.8 }}>{appt.reason}</div>
+                      <div style={{ fontSize: '13px', opacity: 0.8 }}>with {appt.staffName} • {appt.reason}</div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
                       <div style={{ fontSize: '14px', color: '#f9a8d4', marginBottom: '8px' }}>{new Date(appt.date).toLocaleString()}</div>
