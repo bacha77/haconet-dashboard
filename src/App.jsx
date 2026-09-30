@@ -1531,7 +1531,7 @@ function App() {
                 {(() => {
                   const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
                   const counts = [0,0,0,0,0,0,0];
-                  messages.filter(m => m.direction === 'inbound').forEach(m => {
+                  filteredMessages.filter(m => m.direction === 'inbound').forEach(m => {
                     counts[new Date(m.created_at).getDay()]++;
                   });
                   const maxDay = counts.indexOf(Math.max(...counts));
@@ -1559,7 +1559,7 @@ function App() {
                     </tr>
                   </thead>
                   <tbody>
-                    {messages.filter(m => m.direction === 'inbound').sort((a,b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 100).map(m => {
+                    {filteredMessages.filter(m => m.direction === 'inbound').sort((a,b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 100).map(m => {
                       let contact = contacts[m.sender_number];
                       const isImportedCall = m.body?.startsWith('Call log: ');
                       
