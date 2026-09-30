@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { Briefcase, Calendar as CalendarIcon, BookOpen, CalendarDays, CheckCircle, Plus, Users, Search, Clock, Package, Network, FileText, Printer } from 'lucide-react';
+import { Briefcase, Calendar as CalendarIcon, BookOpen, CalendarDays, CheckCircle, Plus, Users, Search, Clock, Package, Network, FileText, Printer, Scale, GraduationCap, Stethoscope, DollarSign, Home } from 'lucide-react';
 
 export default function ManagementTools({ departmentFilter }) {
   const isVisible = (tabId) => {
     if (!departmentFilter || departmentFilter === 'All') return true;
     switch (departmentFilter) {
-      case 'Immigration': return ['appointments', 'documents'].includes(tabId);
-      case 'Educational Programs': return ['events', 'resources'].includes(tabId);
-      case 'Health': return ['partners'].includes(tabId);
-      case 'Social Services': return ['inventory', 'documents', 'resources'].includes(tabId);
+      case 'Immigration': return ['legal', 'appointments', 'documents'].includes(tabId);
+      case 'Educational Programs': return ['students', 'events', 'resources'].includes(tabId);
+      case 'Health': return ['screenings', 'partners'].includes(tabId);
+      case 'Social Services': return ['financial', 'housing', 'inventory', 'documents', 'resources'].includes(tabId);
       case 'Cultural': return ['events', 'timesheets'].includes(tabId);
       case 'General': return ['tasks', 'schedule'].includes(tabId);
       default: return true;
@@ -29,12 +29,19 @@ export default function ManagementTools({ departmentFilter }) {
   const [inventory, setInventory] = useState(() => JSON.parse(localStorage.getItem('haconet_inventory')) || []);
   const [partners, setPartners] = useState(() => JSON.parse(localStorage.getItem('haconet_partners')) || []);
   
+  // Department specific states
+  const [legalCases, setLegalCases] = useState(() => JSON.parse(localStorage.getItem('haconet_legal')) || []);
+  const [studentEnrollment, setStudentEnrollment] = useState(() => JSON.parse(localStorage.getItem('haconet_students')) || []);
+  const [healthScreenings, setHealthScreenings] = useState(() => JSON.parse(localStorage.getItem('haconet_screenings')) || []);
+  const [financialAssistance, setFinancialAssistance] = useState(() => JSON.parse(localStorage.getItem('haconet_financial')) || []);
+  const [housingPlacements, setHousingPlacements] = useState(() => JSON.parse(localStorage.getItem('haconet_housing')) || []);
+
   useEffect(() => {
     if (!isVisible(activeTab)) {
-      if (departmentFilter === 'Immigration') setActiveTab('appointments');
-      else if (departmentFilter === 'Educational Programs') setActiveTab('events');
-      else if (departmentFilter === 'Health') setActiveTab('partners');
-      else if (departmentFilter === 'Social Services') setActiveTab('inventory');
+      if (departmentFilter === 'Immigration') setActiveTab('legal');
+      else if (departmentFilter === 'Educational Programs') setActiveTab('students');
+      else if (departmentFilter === 'Health') setActiveTab('screenings');
+      else if (departmentFilter === 'Social Services') setActiveTab('financial');
       else if (departmentFilter === 'Cultural') setActiveTab('events');
       else setActiveTab('tasks');
     }
@@ -111,6 +118,47 @@ export default function ManagementTools({ departmentFilter }) {
   useEffect(() => {
     localStorage.setItem('haconet_partners', JSON.stringify(partners));
   }, [partners]);
+
+  useEffect(() => { localStorage.setItem('haconet_legal', JSON.stringify(legalCases)); }, [legalCases]);
+  useEffect(() => { localStorage.setItem('haconet_students', JSON.stringify(studentEnrollment)); }, [studentEnrollment]);
+  useEffect(() => { localStorage.setItem('haconet_screenings', JSON.stringify(healthScreenings)); }, [healthScreenings]);
+  useEffect(() => { localStorage.setItem('haconet_financial', JSON.stringify(financialAssistance)); }, [financialAssistance]);
+  useEffect(() => { localStorage.setItem('haconet_housing', JSON.stringify(housingPlacements)); }, [housingPlacements]);
+
+  const addLegalCase = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    setLegalCases([...legalCases, { id: Date.now(), clientName: formData.get('clientName'), caseType: formData.get('caseType'), nextCourtDate: formData.get('nextCourtDate'), status: 'Active' }]);
+    e.target.reset();
+  };
+
+  const addStudent = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    setStudentEnrollment([...studentEnrollment, { id: Date.now(), studentName: formData.get('studentName'), program: formData.get('program'), term: formData.get('term'), status: 'Enrolled' }]);
+    e.target.reset();
+  };
+
+  const addScreening = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    setHealthScreenings([...healthScreenings, { id: Date.now(), patientName: formData.get('patientName'), screeningType: formData.get('screeningType'), date: formData.get('date'), result: 'Pending' }]);
+    e.target.reset();
+  };
+
+  const addFinancialAssistance = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    setFinancialAssistance([...financialAssistance, { id: Date.now(), applicantName: formData.get('applicantName'), assistanceType: formData.get('assistanceType'), amount: formData.get('amount'), status: 'Under Review' }]);
+    e.target.reset();
+  };
+
+  const addHousing = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    setHousingPlacements([...housingPlacements, { id: Date.now(), clientName: formData.get('clientName'), housingType: formData.get('housingType'), moveInDate: formData.get('moveInDate'), status: 'Searching' }]);
+    e.target.reset();
+  };
 
   const addShift = (e) => {
     e.preventDefault();
@@ -438,6 +486,46 @@ export default function ManagementTools({ departmentFilter }) {
       <div style={{ display: 'flex', gap: '24px' }}>
         {/* Sidebar Nav */}
         <div style={{ width: '250px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          {isVisible('legal') && (
+            <button 
+              onClick={() => setActiveTab('legal')}
+              style={{ padding: '12px 16px', textAlign: 'left', background: activeTab === 'legal' ? 'rgba(99,102,241,0.2)' : 'transparent', border: activeTab === 'legal' ? '1px solid rgba(99,102,241,0.5)' : '1px solid transparent', color: activeTab === 'legal' ? '#818cf8' : '#cbd5e1', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }}>
+              <Scale size={18} /> Legal Case Tracker
+            </button>
+          )}
+
+          {isVisible('students') && (
+            <button 
+              onClick={() => setActiveTab('students')}
+              style={{ padding: '12px 16px', textAlign: 'left', background: activeTab === 'students' ? 'rgba(234,179,8,0.2)' : 'transparent', border: activeTab === 'students' ? '1px solid rgba(234,179,8,0.5)' : '1px solid transparent', color: activeTab === 'students' ? '#facc15' : '#cbd5e1', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }}>
+              <GraduationCap size={18} /> Student Enrollment
+            </button>
+          )}
+
+          {isVisible('screenings') && (
+            <button 
+              onClick={() => setActiveTab('screenings')}
+              style={{ padding: '12px 16px', textAlign: 'left', background: activeTab === 'screenings' ? 'rgba(239,68,68,0.2)' : 'transparent', border: activeTab === 'screenings' ? '1px solid rgba(239,68,68,0.5)' : '1px solid transparent', color: activeTab === 'screenings' ? '#f87171' : '#cbd5e1', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }}>
+              <Stethoscope size={18} /> Health Screenings
+            </button>
+          )}
+
+          {isVisible('financial') && (
+            <button 
+              onClick={() => setActiveTab('financial')}
+              style={{ padding: '12px 16px', textAlign: 'left', background: activeTab === 'financial' ? 'rgba(34,197,94,0.2)' : 'transparent', border: activeTab === 'financial' ? '1px solid rgba(34,197,94,0.5)' : '1px solid transparent', color: activeTab === 'financial' ? '#4ade80' : '#cbd5e1', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }}>
+              <DollarSign size={18} /> Financial Assistance
+            </button>
+          )}
+
+          {isVisible('housing') && (
+            <button 
+              onClick={() => setActiveTab('housing')}
+              style={{ padding: '12px 16px', textAlign: 'left', background: activeTab === 'housing' ? 'rgba(20,184,166,0.2)' : 'transparent', border: activeTab === 'housing' ? '1px solid rgba(20,184,166,0.5)' : '1px solid transparent', color: activeTab === 'housing' ? '#2dd4bf' : '#cbd5e1', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }}>
+              <Home size={18} /> Housing Placements
+            </button>
+          )}
+
           {isVisible('tasks') && (
             <button 
               onClick={() => setActiveTab('tasks')}
@@ -613,6 +701,215 @@ export default function ManagementTools({ departmentFilter }) {
         {/* Main Content Area */}
         <div style={{ flex: 1, background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px', padding: '24px' }}>
           
+          {activeTab === 'legal' && (
+            <div>
+              <h3 style={{ fontSize: '20px', marginBottom: '24px', color: '#818cf8', display: 'flex', alignItems: 'center', gap: '8px' }}><Scale size={20} /> Legal Case Tracker</h3>
+              <form onSubmit={addLegalCase} style={{ display: 'grid', gridTemplateColumns: '2fr 1.5fr 1fr auto', gap: '12px', marginBottom: '32px' }}>
+                <input name="clientName" placeholder="Client Name" required className="glass-input" />
+                <select name="caseType" required className="glass-input">
+                  <option value="" disabled selected>Select Case Type...</option>
+                  <option value="TPS">TPS Application</option>
+                  <option value="Asylum">Asylum Filing</option>
+                  <option value="Work Permit">Work Permit</option>
+                  <option value="Green Card">Green Card / LPR</option>
+                  <option value="Citizenship">Citizenship</option>
+                  <option value="Other">Other</option>
+                </select>
+                <input name="nextCourtDate" type="date" required className="glass-input" />
+                <button type="submit" className="action-btn" style={{ background: 'rgba(99,102,241,0.2)', color: '#818cf8', border: '1px solid rgba(99,102,241,0.5)' }}>Add Case</button>
+              </form>
+              <div style={{ background: 'rgba(0,0,0,0.3)', borderRadius: '12px', overflow: 'hidden' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px', color: '#e2e8f0' }}>
+                  <thead style={{ background: 'rgba(99,102,241,0.1)' }}>
+                    <tr style={{ textAlign: 'left' }}>
+                      <th style={{ padding: '12px 16px', color: '#818cf8', fontWeight: 600 }}>Client Name</th>
+                      <th style={{ padding: '12px 16px', color: '#818cf8', fontWeight: 600 }}>Case Type</th>
+                      <th style={{ padding: '12px 16px', color: '#818cf8', fontWeight: 600 }}>Next Court Date</th>
+                      <th style={{ padding: '12px 16px', color: '#818cf8', fontWeight: 600 }}>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {legalCases.length === 0 ? <tr><td colSpan="4" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No active cases.</td></tr> :
+                      legalCases.map(c => (
+                        <tr key={c.id} style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                          <td style={{ padding: '12px 16px' }}>{c.clientName}</td>
+                          <td style={{ padding: '12px 16px' }}>{c.caseType}</td>
+                          <td style={{ padding: '12px 16px' }}>{new Date(c.nextCourtDate).toLocaleDateString()}</td>
+                          <td style={{ padding: '12px 16px' }}><span className="mini-badge" style={{background: 'rgba(99,102,241,0.2)', color: '#818cf8'}}>{c.status}</span></td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'students' && (
+            <div>
+              <h3 style={{ fontSize: '20px', marginBottom: '24px', color: '#facc15', display: 'flex', alignItems: 'center', gap: '8px' }}><GraduationCap size={20} /> Student Enrollment</h3>
+              <form onSubmit={addStudent} style={{ display: 'grid', gridTemplateColumns: '2fr 1.5fr 1fr auto', gap: '12px', marginBottom: '32px' }}>
+                <input name="studentName" placeholder="Student Name" required className="glass-input" />
+                <select name="program" required className="glass-input">
+                  <option value="" disabled selected>Select Program...</option>
+                  <option value="ESL Beginners">ESL Beginners</option>
+                  <option value="ESL Intermediate">ESL Intermediate</option>
+                  <option value="After School Tutoring">After School Tutoring</option>
+                  <option value="Citizenship Test Prep">Citizenship Test Prep</option>
+                </select>
+                <select name="term" required className="glass-input">
+                  <option value="Fall 2026">Fall 2026</option>
+                  <option value="Winter 2026">Winter 2026</option>
+                </select>
+                <button type="submit" className="action-btn" style={{ background: 'rgba(234,179,8,0.2)', color: '#facc15', border: '1px solid rgba(234,179,8,0.5)' }}>Enroll</button>
+              </form>
+              <div style={{ background: 'rgba(0,0,0,0.3)', borderRadius: '12px', overflow: 'hidden' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px', color: '#e2e8f0' }}>
+                  <thead style={{ background: 'rgba(234,179,8,0.1)' }}>
+                    <tr style={{ textAlign: 'left' }}>
+                      <th style={{ padding: '12px 16px', color: '#facc15', fontWeight: 600 }}>Student Name</th>
+                      <th style={{ padding: '12px 16px', color: '#facc15', fontWeight: 600 }}>Program</th>
+                      <th style={{ padding: '12px 16px', color: '#facc15', fontWeight: 600 }}>Term</th>
+                      <th style={{ padding: '12px 16px', color: '#facc15', fontWeight: 600 }}>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {studentEnrollment.length === 0 ? <tr><td colSpan="4" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No students enrolled.</td></tr> :
+                      studentEnrollment.map(s => (
+                        <tr key={s.id} style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                          <td style={{ padding: '12px 16px' }}>{s.studentName}</td>
+                          <td style={{ padding: '12px 16px' }}>{s.program}</td>
+                          <td style={{ padding: '12px 16px' }}>{s.term}</td>
+                          <td style={{ padding: '12px 16px' }}><span className="mini-badge" style={{background: 'rgba(234,179,8,0.2)', color: '#facc15'}}>{s.status}</span></td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'screenings' && (
+            <div>
+              <h3 style={{ fontSize: '20px', marginBottom: '24px', color: '#f87171', display: 'flex', alignItems: 'center', gap: '8px' }}><Stethoscope size={20} /> Health Screenings</h3>
+              <form onSubmit={addScreening} style={{ display: 'grid', gridTemplateColumns: '2fr 1.5fr 1fr auto', gap: '12px', marginBottom: '32px' }}>
+                <input name="patientName" placeholder="Patient Name" required className="glass-input" />
+                <select name="screeningType" required className="glass-input">
+                  <option value="" disabled selected>Select Screening...</option>
+                  <option value="Blood Pressure">Blood Pressure</option>
+                  <option value="Blood Sugar / Diabetes">Blood Sugar / Diabetes</option>
+                  <option value="Vision Test">Vision Test</option>
+                  <option value="General Health Intake">General Health Intake</option>
+                </select>
+                <input name="date" type="date" required className="glass-input" />
+                <button type="submit" className="action-btn" style={{ background: 'rgba(239,68,68,0.2)', color: '#f87171', border: '1px solid rgba(239,68,68,0.5)' }}>Add Patient</button>
+              </form>
+              <div style={{ background: 'rgba(0,0,0,0.3)', borderRadius: '12px', overflow: 'hidden' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px', color: '#e2e8f0' }}>
+                  <thead style={{ background: 'rgba(239,68,68,0.1)' }}>
+                    <tr style={{ textAlign: 'left' }}>
+                      <th style={{ padding: '12px 16px', color: '#f87171', fontWeight: 600 }}>Patient Name</th>
+                      <th style={{ padding: '12px 16px', color: '#f87171', fontWeight: 600 }}>Screening Type</th>
+                      <th style={{ padding: '12px 16px', color: '#f87171', fontWeight: 600 }}>Date</th>
+                      <th style={{ padding: '12px 16px', color: '#f87171', fontWeight: 600 }}>Result</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {healthScreenings.length === 0 ? <tr><td colSpan="4" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No screenings logged.</td></tr> :
+                      healthScreenings.map(s => (
+                        <tr key={s.id} style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                          <td style={{ padding: '12px 16px' }}>{s.patientName}</td>
+                          <td style={{ padding: '12px 16px' }}>{s.screeningType}</td>
+                          <td style={{ padding: '12px 16px' }}>{new Date(s.date).toLocaleDateString()}</td>
+                          <td style={{ padding: '12px 16px' }}><span className="mini-badge" style={{background: 'rgba(239,68,68,0.2)', color: '#f87171'}}>{s.result}</span></td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'financial' && (
+            <div>
+              <h3 style={{ fontSize: '20px', marginBottom: '24px', color: '#4ade80', display: 'flex', alignItems: 'center', gap: '8px' }}><DollarSign size={20} /> Financial Assistance</h3>
+              <form onSubmit={addFinancialAssistance} style={{ display: 'grid', gridTemplateColumns: '2fr 1.5fr 1fr auto', gap: '12px', marginBottom: '32px' }}>
+                <input name="applicantName" placeholder="Applicant Name" required className="glass-input" />
+                <select name="assistanceType" required className="glass-input">
+                  <option value="" disabled selected>Assistance Type...</option>
+                  <option value="Rent / Housing">Rent / Housing</option>
+                  <option value="Utilities">Utilities</option>
+                  <option value="Groceries / Food">Groceries / Food</option>
+                  <option value="Medical Expenses">Medical Expenses</option>
+                </select>
+                <input name="amount" type="number" placeholder="Amount ($)" required className="glass-input" />
+                <button type="submit" className="action-btn" style={{ background: 'rgba(34,197,94,0.2)', color: '#4ade80', border: '1px solid rgba(34,197,94,0.5)' }}>Submit Request</button>
+              </form>
+              <div style={{ background: 'rgba(0,0,0,0.3)', borderRadius: '12px', overflow: 'hidden' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px', color: '#e2e8f0' }}>
+                  <thead style={{ background: 'rgba(34,197,94,0.1)' }}>
+                    <tr style={{ textAlign: 'left' }}>
+                      <th style={{ padding: '12px 16px', color: '#4ade80', fontWeight: 600 }}>Applicant Name</th>
+                      <th style={{ padding: '12px 16px', color: '#4ade80', fontWeight: 600 }}>Assistance Type</th>
+                      <th style={{ padding: '12px 16px', color: '#4ade80', fontWeight: 600 }}>Amount</th>
+                      <th style={{ padding: '12px 16px', color: '#4ade80', fontWeight: 600 }}>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {financialAssistance.length === 0 ? <tr><td colSpan="4" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No assistance requests.</td></tr> :
+                      financialAssistance.map(f => (
+                        <tr key={f.id} style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                          <td style={{ padding: '12px 16px' }}>{f.applicantName}</td>
+                          <td style={{ padding: '12px 16px' }}>{f.assistanceType}</td>
+                          <td style={{ padding: '12px 16px' }}>${f.amount}</td>
+                          <td style={{ padding: '12px 16px' }}><span className="mini-badge" style={{background: 'rgba(34,197,94,0.2)', color: '#4ade80'}}>{f.status}</span></td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'housing' && (
+            <div>
+              <h3 style={{ fontSize: '20px', marginBottom: '24px', color: '#2dd4bf', display: 'flex', alignItems: 'center', gap: '8px' }}><Home size={20} /> Housing Placements</h3>
+              <form onSubmit={addHousing} style={{ display: 'grid', gridTemplateColumns: '2fr 1.5fr 1fr auto', gap: '12px', marginBottom: '32px' }}>
+                <input name="clientName" placeholder="Client Name" required className="glass-input" />
+                <select name="housingType" required className="glass-input">
+                  <option value="" disabled selected>Housing Needs...</option>
+                  <option value="Emergency Shelter">Emergency Shelter</option>
+                  <option value="Temporary Housing">Temporary Housing</option>
+                  <option value="Long-term Apartment">Long-term Apartment</option>
+                </select>
+                <input name="moveInDate" type="date" required className="glass-input" />
+                <button type="submit" className="action-btn" style={{ background: 'rgba(20,184,166,0.2)', color: '#2dd4bf', border: '1px solid rgba(20,184,166,0.5)' }}>Add Record</button>
+              </form>
+              <div style={{ background: 'rgba(0,0,0,0.3)', borderRadius: '12px', overflow: 'hidden' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px', color: '#e2e8f0' }}>
+                  <thead style={{ background: 'rgba(20,184,166,0.1)' }}>
+                    <tr style={{ textAlign: 'left' }}>
+                      <th style={{ padding: '12px 16px', color: '#2dd4bf', fontWeight: 600 }}>Client Name</th>
+                      <th style={{ padding: '12px 16px', color: '#2dd4bf', fontWeight: 600 }}>Housing Type</th>
+                      <th style={{ padding: '12px 16px', color: '#2dd4bf', fontWeight: 600 }}>Target Date</th>
+                      <th style={{ padding: '12px 16px', color: '#2dd4bf', fontWeight: 600 }}>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {housingPlacements.length === 0 ? <tr><td colSpan="4" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No housing records.</td></tr> :
+                      housingPlacements.map(h => (
+                        <tr key={h.id} style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                          <td style={{ padding: '12px 16px' }}>{h.clientName}</td>
+                          <td style={{ padding: '12px 16px' }}>{h.housingType}</td>
+                          <td style={{ padding: '12px 16px' }}>{new Date(h.moveInDate).toLocaleDateString()}</td>
+                          <td style={{ padding: '12px 16px' }}><span className="mini-badge" style={{background: 'rgba(20,184,166,0.2)', color: '#2dd4bf'}}>{h.status}</span></td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
           {activeTab === 'tasks' && (
             <div>
               <h3 style={{ fontSize: '20px', marginBottom: '24px', color: '#93c5fd', display: 'flex', alignItems: 'center', gap: '8px' }}><CheckCircle size={20} /> Tasks & Follow-ups</h3>
