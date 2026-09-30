@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { createClient } from '@supabase/supabase-js';
-import { Send, User, CheckCircle, Clock, Volume2, Megaphone, Info, Users, Download, ArrowLeft, Paperclip, BarChart, LogOut, Lock, MessageSquarePlus, Briefcase } from 'lucide-react';
+import { Send, User, CheckCircle, Clock, Volume2, Megaphone, Info, Users, Download, ArrowLeft, Paperclip, BarChart, LogOut, Lock, MessageSquarePlus, Briefcase, BarChart2, Wrench, FileText } from 'lucide-react';
 import './App.css';
 import ManagementTools from './ManagementTools';
 
@@ -16,7 +16,7 @@ function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [loginError, setLoginError] = useState(false);
 
-  const [currentView, setCurrentView] = useState('inbox');
+  const [currentView, setCurrentView] = useState('analytics');
   const [messages, setMessages] = useState([]);
   const [contacts, setContacts] = useState({});
   const [staffList, setStaffList] = useState([]);
@@ -1047,10 +1047,43 @@ function App() {
               </div>
             </>
           ) : (
-          <div className="empty-state-glass">
-              <Volume2 size={48} className="empty-icon" />
-              <h2>Welcome to Haconet Inbox</h2>
-              <p>Select a conversation from the sidebar to begin.</p>
+          <div className="empty-state-glass" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: '30px' }}>
+              <div style={{ textAlign: 'center' }}>
+                <h2 style={{ fontSize: '32px', marginBottom: '10px', background: 'linear-gradient(to right, #60a5fa, #c084fc)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Haconet Command Center</h2>
+                <p style={{ color: '#94a3b8', fontSize: '16px' }}>Select a conversation from the sidebar, or jump into your daily tasks.</p>
+              </div>
+
+              <div style={{ display: 'flex', gap: '20px', marginTop: '20px' }}>
+                <button 
+                  onClick={() => setCurrentView('analytics')}
+                  style={{ padding: '20px 30px', background: 'rgba(59, 130, 246, 0.1)', border: '1px solid rgba(59, 130, 246, 0.3)', borderRadius: '12px', color: 'white', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', transition: 'all 0.2s' }}
+                  onMouseOver={(e) => e.currentTarget.style.background = 'rgba(59, 130, 246, 0.2)'}
+                  onMouseOut={(e) => e.currentTarget.style.background = 'rgba(59, 130, 246, 0.1)'}
+                >
+                  <BarChart2 size={32} color="#60a5fa" />
+                  <span style={{ fontSize: '16px', fontWeight: 'bold' }}>View Analytics</span>
+                </button>
+
+                <button 
+                  onClick={() => setCurrentView('tools')}
+                  style={{ padding: '20px 30px', background: 'rgba(168, 85, 247, 0.1)', border: '1px solid rgba(168, 85, 247, 0.3)', borderRadius: '12px', color: 'white', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', transition: 'all 0.2s' }}
+                  onMouseOver={(e) => e.currentTarget.style.background = 'rgba(168, 85, 247, 0.2)'}
+                  onMouseOut={(e) => e.currentTarget.style.background = 'rgba(168, 85, 247, 0.1)'}
+                >
+                  <Wrench size={32} color="#c084fc" />
+                  <span style={{ fontSize: '16px', fontWeight: 'bold' }}>Management Tools</span>
+                </button>
+
+                <button 
+                  onClick={() => setCurrentView('intakes')}
+                  style={{ padding: '20px 30px', background: 'rgba(34, 197, 94, 0.1)', border: '1px solid rgba(34, 197, 94, 0.3)', borderRadius: '12px', color: 'white', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', transition: 'all 0.2s' }}
+                  onMouseOver={(e) => e.currentTarget.style.background = 'rgba(34, 197, 94, 0.2)'}
+                  onMouseOut={(e) => e.currentTarget.style.background = 'rgba(34, 197, 94, 0.1)'}
+                >
+                  <FileText size={32} color="#4ade80" />
+                  <span style={{ fontSize: '16px', fontWeight: 'bold' }}>Client Intakes</span>
+                </button>
+              </div>
             </div>
           )}
         </div>
