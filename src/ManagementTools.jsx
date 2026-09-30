@@ -1,7 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { Briefcase, Calendar as CalendarIcon, BookOpen, CalendarDays, CheckCircle, Plus, Users, Search, Clock, Package, Network, FileText, Printer } from 'lucide-react';
 
-export default function ManagementTools() {
+export default function ManagementTools({ departmentFilter }) {
+  const isVisible = (tabId) => {
+    if (!departmentFilter || departmentFilter === 'All') return true;
+    switch (departmentFilter) {
+      case 'Immigration': return ['appointments', 'documents'].includes(tabId);
+      case 'Educational Programs': return ['events', 'resources'].includes(tabId);
+      case 'Health': return ['partners'].includes(tabId);
+      case 'Social Services': return ['inventory', 'documents', 'resources'].includes(tabId);
+      case 'Cultural': return ['events', 'timesheets'].includes(tabId);
+      case 'General': return ['tasks', 'schedule'].includes(tabId);
+      default: return true;
+    }
+  };
+
   const [activeTab, setActiveTab] = useState('tasks');
 
   // Dummy or LocalStorage state for the different tools
@@ -15,6 +28,18 @@ export default function ManagementTools() {
   const [timesheets, setTimesheets] = useState(() => JSON.parse(localStorage.getItem('haconet_timesheets')) || []);
   const [inventory, setInventory] = useState(() => JSON.parse(localStorage.getItem('haconet_inventory')) || []);
   const [partners, setPartners] = useState(() => JSON.parse(localStorage.getItem('haconet_partners')) || []);
+  
+  useEffect(() => {
+    if (!isVisible(activeTab)) {
+      if (departmentFilter === 'Immigration') setActiveTab('appointments');
+      else if (departmentFilter === 'Educational Programs') setActiveTab('events');
+      else if (departmentFilter === 'Health') setActiveTab('partners');
+      else if (departmentFilter === 'Social Services') setActiveTab('inventory');
+      else if (departmentFilter === 'Cultural') setActiveTab('events');
+      else setActiveTab('tasks');
+    }
+  }, [departmentFilter]);
+
   useEffect(() => {
     localStorage.setItem('haconet_tasks', JSON.stringify(tasks));
   }, [tasks]);
@@ -413,158 +438,176 @@ export default function ManagementTools() {
       <div style={{ display: 'flex', gap: '24px' }}>
         {/* Sidebar Nav */}
         <div style={{ width: '250px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <button 
-            onClick={() => setActiveTab('tasks')}
-            style={{ 
-              padding: '12px 16px', 
-              textAlign: 'left', 
-              background: activeTab === 'tasks' ? 'rgba(59,130,246,0.2)' : 'transparent',
-              border: activeTab === 'tasks' ? '1px solid rgba(59,130,246,0.5)' : '1px solid transparent',
-              color: activeTab === 'tasks' ? '#93c5fd' : '#cbd5e1',
-              borderRadius: '8px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px',
-              cursor: 'pointer'
-            }}>
-            <CheckCircle size={18} /> Tasks & Follow-ups
-          </button>
+          {isVisible('tasks') && (
+            <button 
+              onClick={() => setActiveTab('tasks')}
+              style={{ 
+                padding: '12px 16px', 
+                textAlign: 'left', 
+                background: activeTab === 'tasks' ? 'rgba(59,130,246,0.2)' : 'transparent',
+                border: activeTab === 'tasks' ? '1px solid rgba(59,130,246,0.5)' : '1px solid transparent',
+                color: activeTab === 'tasks' ? '#93c5fd' : '#cbd5e1',
+                borderRadius: '8px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                cursor: 'pointer'
+              }}>
+              <CheckCircle size={18} /> Tasks & Follow-ups
+            </button>
+          )}
           
-          <button 
-            onClick={() => setActiveTab('events')}
-            style={{ 
-              padding: '12px 16px', 
-              textAlign: 'left', 
-              background: activeTab === 'events' ? 'rgba(16,185,129,0.2)' : 'transparent',
-              border: activeTab === 'events' ? '1px solid rgba(16,185,129,0.5)' : '1px solid transparent',
-              color: activeTab === 'events' ? '#6ee7b7' : '#cbd5e1',
-              borderRadius: '8px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px',
-              cursor: 'pointer'
-            }}>
-            <CalendarIcon size={18} /> Events & Workshops
-          </button>
+          {isVisible('events') && (
+            <button 
+              onClick={() => setActiveTab('events')}
+              style={{ 
+                padding: '12px 16px', 
+                textAlign: 'left', 
+                background: activeTab === 'events' ? 'rgba(16,185,129,0.2)' : 'transparent',
+                border: activeTab === 'events' ? '1px solid rgba(16,185,129,0.5)' : '1px solid transparent',
+                color: activeTab === 'events' ? '#6ee7b7' : '#cbd5e1',
+                borderRadius: '8px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                cursor: 'pointer'
+              }}>
+              <CalendarIcon size={18} /> Events & Workshops
+            </button>
+          )}
 
-          <button 
-            onClick={() => setActiveTab('schedule')}
-            style={{ 
-              padding: '12px 16px', 
-              textAlign: 'left', 
-              background: activeTab === 'schedule' ? 'rgba(245,158,11,0.2)' : 'transparent',
-              border: activeTab === 'schedule' ? '1px solid rgba(245,158,11,0.5)' : '1px solid transparent',
-              color: activeTab === 'schedule' ? '#fcd34d' : '#cbd5e1',
-              borderRadius: '8px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px',
-              cursor: 'pointer'
-            }}>
-            <Users size={18} /> Staff Scheduler
-          </button>
+          {isVisible('schedule') && (
+            <button 
+              onClick={() => setActiveTab('schedule')}
+              style={{ 
+                padding: '12px 16px', 
+                textAlign: 'left', 
+                background: activeTab === 'schedule' ? 'rgba(245,158,11,0.2)' : 'transparent',
+                border: activeTab === 'schedule' ? '1px solid rgba(245,158,11,0.5)' : '1px solid transparent',
+                color: activeTab === 'schedule' ? '#fcd34d' : '#cbd5e1',
+                borderRadius: '8px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                cursor: 'pointer'
+              }}>
+              <Users size={18} /> Staff Scheduler
+            </button>
+          )}
 
-          <button 
-            onClick={() => setActiveTab('resources')}
-            style={{ 
-              padding: '12px 16px', 
-              textAlign: 'left', 
-              background: activeTab === 'resources' ? 'rgba(139,92,246,0.2)' : 'transparent',
-              border: activeTab === 'resources' ? '1px solid rgba(139,92,246,0.5)' : '1px solid transparent',
-              color: activeTab === 'resources' ? '#c4b5fd' : '#cbd5e1',
-              borderRadius: '8px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px',
-              cursor: 'pointer'
-            }}>
-            <BookOpen size={18} /> Resource Library
-          </button>
+          {isVisible('resources') && (
+            <button 
+              onClick={() => setActiveTab('resources')}
+              style={{ 
+                padding: '12px 16px', 
+                textAlign: 'left', 
+                background: activeTab === 'resources' ? 'rgba(139,92,246,0.2)' : 'transparent',
+                border: activeTab === 'resources' ? '1px solid rgba(139,92,246,0.5)' : '1px solid transparent',
+                color: activeTab === 'resources' ? '#c4b5fd' : '#cbd5e1',
+                borderRadius: '8px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                cursor: 'pointer'
+              }}>
+              <BookOpen size={18} /> Resource Library
+            </button>
+          )}
 
-          <button 
-            onClick={() => setActiveTab('appointments')}
-            style={{ 
-              padding: '12px 16px', 
-              textAlign: 'left', 
-              background: activeTab === 'appointments' ? 'rgba(236,72,153,0.2)' : 'transparent',
-              border: activeTab === 'appointments' ? '1px solid rgba(236,72,153,0.5)' : '1px solid transparent',
-              color: activeTab === 'appointments' ? '#f9a8d4' : '#cbd5e1',
-              borderRadius: '8px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px',
-              cursor: 'pointer'
-            }}>
-            <CalendarDays size={18} /> Appointments
-          </button>
+          {isVisible('appointments') && (
+            <button 
+              onClick={() => setActiveTab('appointments')}
+              style={{ 
+                padding: '12px 16px', 
+                textAlign: 'left', 
+                background: activeTab === 'appointments' ? 'rgba(236,72,153,0.2)' : 'transparent',
+                border: activeTab === 'appointments' ? '1px solid rgba(236,72,153,0.5)' : '1px solid transparent',
+                color: activeTab === 'appointments' ? '#f9a8d4' : '#cbd5e1',
+                borderRadius: '8px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                cursor: 'pointer'
+              }}>
+              <CalendarDays size={18} /> Appointments
+            </button>
+          )}
 
-          <button 
-            onClick={() => setActiveTab('timesheets')}
-            style={{ 
-              padding: '12px 16px', 
-              textAlign: 'left', 
-              background: activeTab === 'timesheets' ? 'rgba(56,189,248,0.2)' : 'transparent',
-              border: activeTab === 'timesheets' ? '1px solid rgba(56,189,248,0.5)' : '1px solid transparent',
-              color: activeTab === 'timesheets' ? '#7dd3fc' : '#cbd5e1',
-              borderRadius: '8px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px',
-              cursor: 'pointer'
-            }}>
-            <Clock size={18} /> Vol. Timesheets
-          </button>
+          {isVisible('timesheets') && (
+            <button 
+              onClick={() => setActiveTab('timesheets')}
+              style={{ 
+                padding: '12px 16px', 
+                textAlign: 'left', 
+                background: activeTab === 'timesheets' ? 'rgba(56,189,248,0.2)' : 'transparent',
+                border: activeTab === 'timesheets' ? '1px solid rgba(56,189,248,0.5)' : '1px solid transparent',
+                color: activeTab === 'timesheets' ? '#7dd3fc' : '#cbd5e1',
+                borderRadius: '8px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                cursor: 'pointer'
+              }}>
+              <Clock size={18} /> Vol. Timesheets
+            </button>
+          )}
 
-          <button 
-            onClick={() => setActiveTab('inventory')}
-            style={{ 
-              padding: '12px 16px', 
-              textAlign: 'left', 
-              background: activeTab === 'inventory' ? 'rgba(251,146,60,0.2)' : 'transparent',
-              border: activeTab === 'inventory' ? '1px solid rgba(251,146,60,0.5)' : '1px solid transparent',
-              color: activeTab === 'inventory' ? '#fdba74' : '#cbd5e1',
-              borderRadius: '8px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px',
-              cursor: 'pointer'
-            }}>
-            <Package size={18} /> Inventory Manager
-          </button>
+          {isVisible('inventory') && (
+            <button 
+              onClick={() => setActiveTab('inventory')}
+              style={{ 
+                padding: '12px 16px', 
+                textAlign: 'left', 
+                background: activeTab === 'inventory' ? 'rgba(251,146,60,0.2)' : 'transparent',
+                border: activeTab === 'inventory' ? '1px solid rgba(251,146,60,0.5)' : '1px solid transparent',
+                color: activeTab === 'inventory' ? '#fdba74' : '#cbd5e1',
+                borderRadius: '8px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                cursor: 'pointer'
+              }}>
+              <Package size={18} /> Inventory Manager
+            </button>
+          )}
 
-          <button 
-            onClick={() => setActiveTab('partners')}
-            style={{ 
-              padding: '12px 16px', 
-              textAlign: 'left', 
-              background: activeTab === 'partners' ? 'rgba(163,230,53,0.2)' : 'transparent',
-              border: activeTab === 'partners' ? '1px solid rgba(163,230,53,0.5)' : '1px solid transparent',
-              color: activeTab === 'partners' ? '#bef264' : '#cbd5e1',
-              borderRadius: '8px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px',
-              cursor: 'pointer'
-            }}>
-            <Network size={18} /> Partner Directory
-          </button>
+          {isVisible('partners') && (
+            <button 
+              onClick={() => setActiveTab('partners')}
+              style={{ 
+                padding: '12px 16px', 
+                textAlign: 'left', 
+                background: activeTab === 'partners' ? 'rgba(163,230,53,0.2)' : 'transparent',
+                border: activeTab === 'partners' ? '1px solid rgba(163,230,53,0.5)' : '1px solid transparent',
+                color: activeTab === 'partners' ? '#bef264' : '#cbd5e1',
+                borderRadius: '8px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                cursor: 'pointer'
+              }}>
+              <Network size={18} /> Partner Directory
+            </button>
+          )}
 
-          <button 
-            onClick={() => setActiveTab('documents')}
-            style={{ 
-              padding: '12px 16px', 
-              textAlign: 'left', 
-              background: activeTab === 'documents' ? 'rgba(244,114,182,0.2)' : 'transparent',
-              border: activeTab === 'documents' ? '1px solid rgba(244,114,182,0.5)' : '1px solid transparent',
-              color: activeTab === 'documents' ? '#fbcfe8' : '#cbd5e1',
-              borderRadius: '8px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px',
-              cursor: 'pointer'
-            }}>
-            <FileText size={18} /> Document Generator
-          </button>
+          {isVisible('documents') && (
+            <button 
+              onClick={() => setActiveTab('documents')}
+              style={{ 
+                padding: '12px 16px', 
+                textAlign: 'left', 
+                background: activeTab === 'documents' ? 'rgba(244,114,182,0.2)' : 'transparent',
+                border: activeTab === 'documents' ? '1px solid rgba(244,114,182,0.5)' : '1px solid transparent',
+                color: activeTab === 'documents' ? '#fbcfe8' : '#cbd5e1',
+                borderRadius: '8px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                cursor: 'pointer'
+              }}>
+              <FileText size={18} /> Document Generator
+            </button>
+          )}
         </div>
 
         {/* Main Content Area */}

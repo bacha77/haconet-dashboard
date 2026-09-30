@@ -1400,7 +1400,7 @@ function App() {
 
       {/* MANAGEMENT TOOLS VIEW */}
       {currentView === 'tools' && (
-        <ManagementTools />
+        <ManagementTools departmentFilter={departmentFilter} />
       )}
 
       {/* ANALYTICS VIEW */}
