@@ -1,0 +1,31 @@
+name: Scrape Immigrant Jobs
+
+on:
+  schedule:
+    - cron: '0 0 */2 * *' # Runs at midnight every 2 days
+  workflow_dispatch: # Allows manual trigger from GitHub interface
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run scraper script
+        run: node scripts/scrape_jobs.cjs
+
+      - name: Commit and push if changed
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+          git add public/jobs.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: Update jobs list" && git push)
