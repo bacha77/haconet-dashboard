@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Briefcase, Calendar as CalendarIcon, BookOpen, CalendarDays, CheckCircle, Plus, Users, Search, Clock, Package, Network, FileText, Printer, Scale, GraduationCap, Stethoscope, DollarSign, Home } from 'lucide-react';
+import { Briefcase, Calendar as CalendarIcon, BookOpen, CalendarDays, CheckCircle, Plus, Users, Search, Clock, Package, Network, FileText, Printer, Scale, GraduationCap, Stethoscope, DollarSign, Home, FileBadge, Languages } from 'lucide-react';
 
 export default function ManagementTools({ departmentFilter }) {
   const isVisible = (tabId) => {
     if (!departmentFilter || departmentFilter === 'All') return true;
     switch (departmentFilter) {
-      case 'Immigration': return ['legal', 'appointments', 'documents'].includes(tabId);
+      case 'Immigration': return ['legal', 'uscis', 'translations', 'appointments', 'documents'].includes(tabId);
       case 'Educational Programs': return ['students', 'events', 'resources'].includes(tabId);
       case 'Health': return ['screenings', 'partners'].includes(tabId);
       case 'Social Services': return ['financial', 'housing', 'inventory', 'documents', 'resources'].includes(tabId);
@@ -35,6 +35,8 @@ export default function ManagementTools({ departmentFilter }) {
   const [healthScreenings, setHealthScreenings] = useState(() => JSON.parse(localStorage.getItem('haconet_screenings')) || []);
   const [financialAssistance, setFinancialAssistance] = useState(() => JSON.parse(localStorage.getItem('haconet_financial')) || []);
   const [housingPlacements, setHousingPlacements] = useState(() => JSON.parse(localStorage.getItem('haconet_housing')) || []);
+  const [uscisReceipts, setUscisReceipts] = useState(() => JSON.parse(localStorage.getItem('haconet_uscis')) || []);
+  const [translations, setTranslations] = useState(() => JSON.parse(localStorage.getItem('haconet_translations')) || []);
 
   useEffect(() => {
     if (!isVisible(activeTab)) {
@@ -124,11 +126,27 @@ export default function ManagementTools({ departmentFilter }) {
   useEffect(() => { localStorage.setItem('haconet_screenings', JSON.stringify(healthScreenings)); }, [healthScreenings]);
   useEffect(() => { localStorage.setItem('haconet_financial', JSON.stringify(financialAssistance)); }, [financialAssistance]);
   useEffect(() => { localStorage.setItem('haconet_housing', JSON.stringify(housingPlacements)); }, [housingPlacements]);
+  useEffect(() => { localStorage.setItem('haconet_uscis', JSON.stringify(uscisReceipts)); }, [uscisReceipts]);
+  useEffect(() => { localStorage.setItem('haconet_translations', JSON.stringify(translations)); }, [translations]);
 
   const addLegalCase = (e) => {
     e.preventDefault();
     const formData = new FormData(e.target);
     setLegalCases([...legalCases, { id: Date.now(), clientName: formData.get('clientName'), caseType: formData.get('caseType'), nextCourtDate: formData.get('nextCourtDate'), status: 'Active' }]);
+    e.target.reset();
+  };
+
+  const addUscisReceipt = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    setUscisReceipts([...uscisReceipts, { id: Date.now(), clientName: formData.get('clientName'), formType: formData.get('formType'), receiptNumber: formData.get('receiptNumber'), dateFiled: formData.get('dateFiled'), status: 'Pending' }]);
+    e.target.reset();
+  };
+
+  const addTranslation = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    setTranslations([...translations, { id: Date.now(), clientName: formData.get('clientName'), serviceType: formData.get('serviceType'), targetDate: formData.get('targetDate'), status: 'Assigned' }]);
     e.target.reset();
   };
 
@@ -486,6 +504,21 @@ export default function ManagementTools({ departmentFilter }) {
       <div style={{ display: 'flex', gap: '24px' }}>
         {/* Sidebar Nav */}
         <div style={{ width: '250px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          {isVisible('uscis') && (
+            <button 
+              onClick={() => setActiveTab('uscis')}
+              style={{ padding: '12px 16px', textAlign: 'left', background: activeTab === 'uscis' ? 'rgba(56,189,248,0.2)' : 'transparent', border: activeTab === 'uscis' ? '1px solid rgba(56,189,248,0.5)' : '1px solid transparent', color: activeTab === 'uscis' ? '#38bdf8' : '#cbd5e1', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }}>
+              <FileBadge size={18} /> USCIS Receipt Tracker
+            </button>
+          )}
+
+          {isVisible('translations') && (
+            <button 
+              onClick={() => setActiveTab('translations')}
+              style={{ padding: '12px 16px', textAlign: 'left', background: activeTab === 'translations' ? 'rgba(168,85,247,0.2)' : 'transparent', border: activeTab === 'translations' ? '1px solid rgba(168,85,247,0.5)' : '1px solid transparent', color: activeTab === 'translations' ? '#c084fc' : '#cbd5e1', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }}>
+              <Languages size={18} /> Translation Services
+            </button>
+          )}
           {isVisible('legal') && (
             <button 
               onClick={() => setActiveTab('legal')}
@@ -701,6 +734,93 @@ export default function ManagementTools({ departmentFilter }) {
         {/* Main Content Area */}
         <div style={{ flex: 1, background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px', padding: '24px' }}>
           
+          {activeTab === 'uscis' && (
+            <div>
+              <h3 style={{ fontSize: '20px', marginBottom: '24px', color: '#38bdf8', display: 'flex', alignItems: 'center', gap: '8px' }}><FileBadge size={20} /> USCIS Receipt Tracker</h3>
+              <form onSubmit={addUscisReceipt} style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 1.5fr 1fr auto', gap: '12px', marginBottom: '32px' }}>
+                <input name="clientName" placeholder="Client Name" required className="glass-input" />
+                <select name="formType" required className="glass-input">
+                  <option value="" disabled selected>Form Type...</option>
+                  <option value="I-765 Work Permit">I-765 Work Permit</option>
+                  <option value="I-589 Asylum">I-589 Asylum</option>
+                  <option value="I-130 Petition">I-130 Petition</option>
+                  <option value="I-485 Adjustment">I-485 Adjustment</option>
+                  <option value="N-400 Naturalization">N-400 Naturalization</option>
+                </select>
+                <input name="receiptNumber" placeholder="Receipt Number (e.g. IOE...)" required className="glass-input" />
+                <input name="dateFiled" type="date" required className="glass-input" title="Date Filed" />
+                <button type="submit" className="action-btn" style={{ background: 'rgba(56,189,248,0.2)', color: '#38bdf8', border: '1px solid rgba(56,189,248,0.5)' }}>Add Receipt</button>
+              </form>
+              <div style={{ background: 'rgba(0,0,0,0.3)', borderRadius: '12px', overflow: 'hidden' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px', color: '#e2e8f0' }}>
+                  <thead style={{ background: 'rgba(56,189,248,0.1)' }}>
+                    <tr style={{ textAlign: 'left' }}>
+                      <th style={{ padding: '12px 16px', color: '#38bdf8', fontWeight: 600 }}>Client Name</th>
+                      <th style={{ padding: '12px 16px', color: '#38bdf8', fontWeight: 600 }}>Form Type</th>
+                      <th style={{ padding: '12px 16px', color: '#38bdf8', fontWeight: 600 }}>Receipt #</th>
+                      <th style={{ padding: '12px 16px', color: '#38bdf8', fontWeight: 600 }}>Date Filed</th>
+                      <th style={{ padding: '12px 16px', color: '#38bdf8', fontWeight: 600 }}>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {uscisReceipts.length === 0 ? <tr><td colSpan="5" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No receipts tracked yet.</td></tr> :
+                      uscisReceipts.map(u => (
+                        <tr key={u.id} style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                          <td style={{ padding: '12px 16px' }}>{u.clientName}</td>
+                          <td style={{ padding: '12px 16px' }}>{u.formType}</td>
+                          <td style={{ padding: '12px 16px', fontFamily: 'monospace' }}>{u.receiptNumber}</td>
+                          <td style={{ padding: '12px 16px' }}>{new Date(u.dateFiled).toLocaleDateString()}</td>
+                          <td style={{ padding: '12px 16px' }}><span className="mini-badge" style={{background: 'rgba(56,189,248,0.2)', color: '#38bdf8'}}>{u.status}</span></td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'translations' && (
+            <div>
+              <h3 style={{ fontSize: '20px', marginBottom: '24px', color: '#c084fc', display: 'flex', alignItems: 'center', gap: '8px' }}><Languages size={20} /> Translation & Interpreter Log</h3>
+              <form onSubmit={addTranslation} style={{ display: 'grid', gridTemplateColumns: '1.5fr 1.5fr 1fr auto', gap: '12px', marginBottom: '32px' }}>
+                <input name="clientName" placeholder="Client Name" required className="glass-input" />
+                <select name="serviceType" required className="glass-input">
+                  <option value="" disabled selected>Service Requested...</option>
+                  <option value="Birth Certificate Translation">Birth Certificate Translation</option>
+                  <option value="ID/Passport Translation">ID/Passport Translation</option>
+                  <option value="Court Interpreter (Creole)">Court Interpreter (Creole)</option>
+                  <option value="Court Interpreter (French)">Court Interpreter (French)</option>
+                  <option value="Medical Interpreter">Medical Interpreter</option>
+                </select>
+                <input name="targetDate" type="date" required className="glass-input" title="Target Date / Appointment Date" />
+                <button type="submit" className="action-btn" style={{ background: 'rgba(168,85,247,0.2)', color: '#c084fc', border: '1px solid rgba(168,85,247,0.5)' }}>Add Request</button>
+              </form>
+              <div style={{ background: 'rgba(0,0,0,0.3)', borderRadius: '12px', overflow: 'hidden' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px', color: '#e2e8f0' }}>
+                  <thead style={{ background: 'rgba(168,85,247,0.1)' }}>
+                    <tr style={{ textAlign: 'left' }}>
+                      <th style={{ padding: '12px 16px', color: '#c084fc', fontWeight: 600 }}>Client Name</th>
+                      <th style={{ padding: '12px 16px', color: '#c084fc', fontWeight: 600 }}>Service Requested</th>
+                      <th style={{ padding: '12px 16px', color: '#c084fc', fontWeight: 600 }}>Target Date</th>
+                      <th style={{ padding: '12px 16px', color: '#c084fc', fontWeight: 600 }}>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {translations.length === 0 ? <tr><td colSpan="4" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No translations or interpreters requested.</td></tr> :
+                      translations.map(t => (
+                        <tr key={t.id} style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                          <td style={{ padding: '12px 16px' }}>{t.clientName}</td>
+                          <td style={{ padding: '12px 16px' }}>{t.serviceType}</td>
+                          <td style={{ padding: '12px 16px' }}>{new Date(t.targetDate).toLocaleDateString()}</td>
+                          <td style={{ padding: '12px 16px' }}><span className="mini-badge" style={{background: 'rgba(168,85,247,0.2)', color: '#c084fc'}}>{t.status}</span></td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
           {activeTab === 'legal' && (
             <div>
               <h3 style={{ fontSize: '20px', marginBottom: '24px', color: '#818cf8', display: 'flex', alignItems: 'center', gap: '8px' }}><Scale size={20} /> Legal Case Tracker</h3>
