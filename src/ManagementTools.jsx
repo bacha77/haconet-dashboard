@@ -733,7 +733,7 @@ export default function ManagementTools({ departmentFilter }) {
               }}>
               <Briefcase size={18} /> Live Job Board
             </button>
-          )}}
+          )}
 
           {isVisible('appointments') && (
             <button 
