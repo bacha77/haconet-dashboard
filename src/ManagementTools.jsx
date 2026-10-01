@@ -35,7 +35,13 @@ export default function ManagementTools({ departmentFilter }) {
     { id: 11, title: 'Columbus State Community College Language Institute', link: 'https://www.cscc.edu', category: 'Education' },
     { id: 12, title: 'City of Columbus Housing Assistance', link: 'https://www.columbus.gov/housing', category: 'Housing' },
     { id: 13, title: 'United Way 211 Columbus', link: 'https://lssnetworkofhope.org/211centralohio/', category: 'Social Services' },
-    { id: 14, title: 'Faith Community Church (Haitian Evangelical)', link: 'https://haitiancommunity.org', category: 'Cultural' }
+    { id: 14, title: 'Faith Community Church (Haitian Evangelical)', link: 'https://haitiancommunity.org', category: 'Cultural' },
+    { id: 15, title: 'Our Helpers (Immigrant Job Training & Food Pantry)', link: 'https://www.ourhelpers.org/', category: 'Social Services' },
+    { id: 16, title: 'Jewish Family Services (Refugee Career Pathways)', link: 'https://jfscolumbus.org/', category: 'Social Services' },
+    { id: 17, title: 'Mid-Ohio Food Collective (FreshTrak Pantries)', link: 'https://freshtrak.com/', category: 'Social Services' },
+    { id: 18, title: 'ETSS (Refugee/Immigrant Job Placement)', link: 'https://ethiopiantewahedo.org/', category: 'Social Services' },
+    { id: 19, title: 'LSS CHOICES (Domestic Violence 24/7 Hotline)', link: 'tel:6142244663', category: 'Legal' },
+    { id: 20, title: 'OhioMeansJobs Columbus Center', link: 'https://omjcfc.org/', category: 'Education' }
   ];
   
   const [resources, setResources] = useState(() => {
