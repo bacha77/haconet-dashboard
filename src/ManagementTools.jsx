@@ -714,7 +714,7 @@ export default function ManagementTools({ departmentFilter }) {
               }}>
               <BookOpen size={18} /> Resource Library
             </button>
-          )
+          )}
 
           {isVisible('jobboard') && (
             <button 
