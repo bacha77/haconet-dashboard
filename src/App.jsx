@@ -28,6 +28,12 @@ function App() {
   const [isSending, setIsSending] = useState(false);
   const [isInternalNote, setIsInternalNote] = useState(false);
   const [departmentFilter, setDepartmentFilter] = useState('All');
+
+  const getDept = (deptName) => {
+    if (!deptName) return 'General';
+    if (deptName === 'ESL') return 'Educational Programs';
+    return deptName;
+  };
   const [staffFilter, setStaffFilter] = useState('All');
   
   const [showBroadcast, setShowBroadcast] = useState(false);
@@ -1481,7 +1487,8 @@ function App() {
             };
 
             const filedIntakes = Object.values(contacts).filter(c => {
-              if (departmentFilter !== 'All' && c.department !== departmentFilter) return false;
+              const normalizedDept = getDept(c.department);
+              if (departmentFilter !== 'All' && normalizedDept !== departmentFilter) return false;
               if (!isWithinTimeframe(c.last_updated)) return false;
               // A contact is considered a "filed intake" if a staff member has saved it 
               // with a name or notes, distinguishing it from an untouched inbound text.
@@ -1491,7 +1498,7 @@ function App() {
               if (!isWithinTimeframe(m.created_at)) return false;
               if (departmentFilter !== 'All') {
                 const c = contacts[m.sender_number];
-                if (!c || c.department !== departmentFilter) return false;
+                if (!c || getDept(c.department) !== departmentFilter) return false;
               }
               return true;
             });
@@ -1591,7 +1598,7 @@ function App() {
                           </td>
                           <td style={{padding: '14px 16px', fontWeight: '600', color: '#f8fafc'}}>{name}</td>
                           <td style={{padding: '14px 16px'}}>
-                            <span style={{ background: 'rgba(255,255,255,0.05)', color: '#cbd5e1', padding: '4px 10px', borderRadius: '6px', fontSize: '11px' }}>{contact?.department || 'General'}</span>
+                            <span style={{ background: 'rgba(255,255,255,0.05)', color: '#cbd5e1', padding: '4px 10px', borderRadius: '6px', fontSize: '11px' }}>{getDept(contact?.department)}</span>
                           </td>
                           <td style={{padding: '14px 16px', color: '#94a3b8', maxWidth: '250px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>
                             {isCall && (!m.body || m.body.trim() === '' || isImportedCall) ? 'Phone Call' : m.body}
@@ -1632,12 +1639,12 @@ function App() {
                       }
                     }
                     
-                    const dept = contact?.department || 'General';
+                    const dept = getDept(contact?.department);
                     // Only increment if it's a recognized department
                     if (deptCounts[dept] !== undefined) {
                       deptCounts[dept]++;
                       totalInteractions++;
-                    } else if (dept !== 'ESL') {
+                    } else {
                       deptCounts['General']++;
                       totalInteractions++;
                     }
