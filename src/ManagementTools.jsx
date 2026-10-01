@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Briefcase, Calendar as CalendarIcon, BookOpen, CalendarDays, CheckCircle, Plus, Users, Search, Clock, Package, Network, FileText, Printer, Scale, GraduationCap, Stethoscope, DollarSign, Home, FileBadge, Languages, Archive } from 'lucide-react';
+import { Briefcase, Calendar as CalendarIcon, BookOpen, CalendarDays, CheckCircle, Plus, Users, Search, Clock, Package, Network, FileText, Printer, Scale, GraduationCap, Stethoscope, DollarSign, Home, FileBadge, Languages, Archive, Trash2, Edit2 } from 'lucide-react';
 
 export default function ManagementTools({ departmentFilter }) {
   const isVisible = (tabId) => {
@@ -38,6 +38,20 @@ export default function ManagementTools({ departmentFilter }) {
   const [uscisReceipts, setUscisReceipts] = useState(() => JSON.parse(localStorage.getItem('haconet_uscis')) || []);
   const [translations, setTranslations] = useState(() => JSON.parse(localStorage.getItem('haconet_translations')) || []);
   const [foiaRequests, setFoiaRequests] = useState(() => JSON.parse(localStorage.getItem('haconet_foia')) || []);
+  const [editingItem, setEditingItem] = useState(null);
+  
+  const handleDelete = (table, id) => {
+    if (!window.confirm('Are you sure you want to delete this record?')) return;
+    if (table === 'legal') setLegalCases(legalCases.filter(i => i.id !== id));
+    if (table === 'students') setStudentEnrollment(studentEnrollment.filter(i => i.id !== id));
+    if (table === 'health') setHealthScreenings(healthScreenings.filter(i => i.id !== id));
+    if (table === 'financial') setFinancialAssistance(financialAssistance.filter(i => i.id !== id));
+    if (table === 'housing') setHousingPlacements(housingPlacements.filter(i => i.id !== id));
+    if (table === 'uscis') setUscisReceipts(uscisReceipts.filter(i => i.id !== id));
+    if (table === 'translations') setTranslations(translations.filter(i => i.id !== id));
+    if (table === 'foia') setFoiaRequests(foiaRequests.filter(i => i.id !== id));
+  };
+
 
   useEffect(() => {
     if (!isVisible(activeTab)) {
@@ -777,10 +791,11 @@ export default function ManagementTools({ departmentFilter }) {
                       <th style={{ padding: '12px 16px', color: '#38bdf8', fontWeight: 600 }}>Receipt #</th>
                       <th style={{ padding: '12px 16px', color: '#38bdf8', fontWeight: 600 }}>Date Filed</th>
                       <th style={{ padding: '12px 16px', color: '#38bdf8', fontWeight: 600 }}>Status</th>
+                      <th style={{ padding: '12px 16px', color: '#38bdf8', fontWeight: 600 }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {uscisReceipts.length === 0 ? <tr><td colSpan="5" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No receipts tracked yet.</td></tr> :
+                    {uscisReceipts.length === 0 ? <tr><td colSpan="6" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No receipts tracked yet.</td></tr> :
                       uscisReceipts.map(u => (
                         <tr key={u.id} style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
                           <td style={{ padding: '12px 16px' }}>{u.clientName}</td>
@@ -822,10 +837,11 @@ export default function ManagementTools({ departmentFilter }) {
                       <th style={{ padding: '12px 16px', color: '#f472b6', fontWeight: 600 }}>Tracking #</th>
                       <th style={{ padding: '12px 16px', color: '#f472b6', fontWeight: 600 }}>Date Sent</th>
                       <th style={{ padding: '12px 16px', color: '#f472b6', fontWeight: 600 }}>Status</th>
+                      <th style={{ padding: '12px 16px', color: '#f472b6', fontWeight: 600 }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {foiaRequests.length === 0 ? <tr><td colSpan="5" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No FOIA requests tracked yet.</td></tr> :
+                    {foiaRequests.length === 0 ? <tr><td colSpan="6" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No FOIA requests tracked yet.</td></tr> :
                       foiaRequests.map(f => (
                         <tr key={f.id} style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
                           <td style={{ padding: '12px 16px' }}>{f.clientName}</td>
@@ -865,10 +881,11 @@ export default function ManagementTools({ departmentFilter }) {
                       <th style={{ padding: '12px 16px', color: '#c084fc', fontWeight: 600 }}>Service Requested</th>
                       <th style={{ padding: '12px 16px', color: '#c084fc', fontWeight: 600 }}>Target Date</th>
                       <th style={{ padding: '12px 16px', color: '#c084fc', fontWeight: 600 }}>Status</th>
+                      <th style={{ padding: '12px 16px', color: '#c084fc', fontWeight: 600 }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {translations.length === 0 ? <tr><td colSpan="4" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No translations or interpreters requested.</td></tr> :
+                    {translations.length === 0 ? <tr><td colSpan="6" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No translations or interpreters requested.</td></tr> :
                       translations.map(t => (
                         <tr key={t.id} style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
                           <td style={{ padding: '12px 16px' }}>{t.clientName}</td>
@@ -908,10 +925,11 @@ export default function ManagementTools({ departmentFilter }) {
                       <th style={{ padding: '12px 16px', color: '#818cf8', fontWeight: 600 }}>Case Type</th>
                       <th style={{ padding: '12px 16px', color: '#818cf8', fontWeight: 600 }}>Next Court Date</th>
                       <th style={{ padding: '12px 16px', color: '#818cf8', fontWeight: 600 }}>Status</th>
+                      <th style={{ padding: '12px 16px', color: '#818cf8', fontWeight: 600 }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {legalCases.length === 0 ? <tr><td colSpan="4" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No active cases.</td></tr> :
+                    {legalCases.length === 0 ? <tr><td colSpan="6" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No active cases.</td></tr> :
                       legalCases.map(c => (
                         <tr key={c.id} style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
                           <td style={{ padding: '12px 16px' }}>{c.clientName}</td>
@@ -952,10 +970,11 @@ export default function ManagementTools({ departmentFilter }) {
                       <th style={{ padding: '12px 16px', color: '#facc15', fontWeight: 600 }}>Program</th>
                       <th style={{ padding: '12px 16px', color: '#facc15', fontWeight: 600 }}>Term</th>
                       <th style={{ padding: '12px 16px', color: '#facc15', fontWeight: 600 }}>Status</th>
+                      <th style={{ padding: '12px 16px', color: '#facc15', fontWeight: 600 }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {studentEnrollment.length === 0 ? <tr><td colSpan="4" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No students enrolled.</td></tr> :
+                    {studentEnrollment.length === 0 ? <tr><td colSpan="6" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No students enrolled.</td></tr> :
                       studentEnrollment.map(s => (
                         <tr key={s.id} style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
                           <td style={{ padding: '12px 16px' }}>{s.studentName}</td>
@@ -996,7 +1015,7 @@ export default function ManagementTools({ departmentFilter }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {healthScreenings.length === 0 ? <tr><td colSpan="4" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No screenings logged.</td></tr> :
+                    {healthScreenings.length === 0 ? <tr><td colSpan="6" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No screenings logged.</td></tr> :
                       healthScreenings.map(s => (
                         <tr key={s.id} style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
                           <td style={{ padding: '12px 16px' }}>{s.patientName}</td>
@@ -1034,10 +1053,11 @@ export default function ManagementTools({ departmentFilter }) {
                       <th style={{ padding: '12px 16px', color: '#4ade80', fontWeight: 600 }}>Assistance Type</th>
                       <th style={{ padding: '12px 16px', color: '#4ade80', fontWeight: 600 }}>Amount</th>
                       <th style={{ padding: '12px 16px', color: '#4ade80', fontWeight: 600 }}>Status</th>
+                      <th style={{ padding: '12px 16px', color: '#4ade80', fontWeight: 600 }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {financialAssistance.length === 0 ? <tr><td colSpan="4" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No assistance requests.</td></tr> :
+                    {financialAssistance.length === 0 ? <tr><td colSpan="6" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No assistance requests.</td></tr> :
                       financialAssistance.map(f => (
                         <tr key={f.id} style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
                           <td style={{ padding: '12px 16px' }}>{f.applicantName}</td>
@@ -1074,10 +1094,11 @@ export default function ManagementTools({ departmentFilter }) {
                       <th style={{ padding: '12px 16px', color: '#2dd4bf', fontWeight: 600 }}>Housing Type</th>
                       <th style={{ padding: '12px 16px', color: '#2dd4bf', fontWeight: 600 }}>Target Date</th>
                       <th style={{ padding: '12px 16px', color: '#2dd4bf', fontWeight: 600 }}>Status</th>
+                      <th style={{ padding: '12px 16px', color: '#2dd4bf', fontWeight: 600 }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {housingPlacements.length === 0 ? <tr><td colSpan="4" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No housing records.</td></tr> :
+                    {housingPlacements.length === 0 ? <tr><td colSpan="6" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No housing records.</td></tr> :
                       housingPlacements.map(h => (
                         <tr key={h.id} style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
                           <td style={{ padding: '12px 16px' }}>{h.clientName}</td>
@@ -1392,6 +1413,42 @@ export default function ManagementTools({ departmentFilter }) {
           )}
         </div>
       </div>
+
+      {editingItem && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.7)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="glass-card" style={{ background: '#0f172a', padding: '32px', borderRadius: '16px', width: '400px', border: '1px solid rgba(255,255,255,0.1)' }}>
+            <h3 style={{ marginBottom: '24px', fontSize: '18px', color: '#f8fafc' }}>Edit Record</h3>
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              const formData = new FormData(e.target);
+              const updatedObj = { ...editingItem.item };
+              for (let key of formData.keys()) {
+                updatedObj[key] = formData.get(key);
+              }
+              if (editingItem.table === 'uscis') setUscisReceipts(uscisReceipts.map(i => i.id === updatedObj.id ? updatedObj : i));
+              if (editingItem.table === 'legal') setLegalCases(legalCases.map(i => i.id === updatedObj.id ? updatedObj : i));
+              if (editingItem.table === 'foia') setFoiaRequests(foiaRequests.map(i => i.id === updatedObj.id ? updatedObj : i));
+              if (editingItem.table === 'translations') setTranslations(translations.map(i => i.id === updatedObj.id ? updatedObj : i));
+              if (editingItem.table === 'students') setStudentEnrollment(studentEnrollment.map(i => i.id === updatedObj.id ? updatedObj : i));
+              if (editingItem.table === 'health') setHealthScreenings(healthScreenings.map(i => i.id === updatedObj.id ? updatedObj : i));
+              if (editingItem.table === 'financial') setFinancialAssistance(financialAssistance.map(i => i.id === updatedObj.id ? updatedObj : i));
+              if (editingItem.table === 'housing') setHousingPlacements(housingPlacements.map(i => i.id === updatedObj.id ? updatedObj : i));
+              setEditingItem(null);
+            }}>
+              {Object.entries(editingItem.item).filter(([k]) => k !== 'id').map(([key, val]) => (
+                <div key={key} style={{ marginBottom: '16px' }}>
+                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '12px', color: '#94a3b8', textTransform: 'capitalize' }}>{key.replace(/([A-Z])/g, ' $1')}</label>
+                  <input name={key} defaultValue={val} className="glass-input" />
+                </div>
+              ))}
+              <div style={{ display: 'flex', gap: '12px', marginTop: '32px' }}>
+                <button type="submit" className="action-btn" style={{ flex: 1, background: 'rgba(56,189,248,0.2)', color: '#38bdf8' }}>Save</button>
+                <button type="button" onClick={() => setEditingItem(null)} className="action-btn" style={{ flex: 1, background: 'rgba(255,255,255,0.1)' }}>Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
