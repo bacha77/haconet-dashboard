@@ -27,9 +27,24 @@ export default function ManagementTools({ departmentFilter }) {
     { id: 3, title: 'Catholic Diocese - African & Haitian Ministry', link: 'https://columbuscatholic.org', category: 'Cultural' },
     { id: 4, title: 'FAMILIA Columbus Detainee Hotline', link: 'tel:6145838739', category: 'Social Services' },
     { id: 5, title: 'Legal Aid of Southeast and Central Ohio (LASCO)', link: 'https://www.columbus.gov', category: 'Legal' },
-    { id: 6, title: 'Haitian Community Network Programs', link: 'https://haconet.org', category: 'Education' }
+    { id: 6, title: 'Haitian Community Network Programs', link: 'https://haconet.org', category: 'Education' },
+    { id: 7, title: 'Columbus Free Clinic (Free Primary Care)', link: 'https://columbusfreeclinic.com', category: 'Health' },
+    { id: 8, title: 'Noor Community Clinic', link: 'https://noorcommunityclinic.weebly.com', category: 'Health' },
+    { id: 9, title: 'Heart of Ohio Family Health (Immigration Physicals)', link: 'https://heartofohiofamilyhealth.org', category: 'Health' },
+    { id: 10, title: 'Ohio Aspire Program (Free ESOL Classes)', link: 'https://highered.ohio.gov/educators/workforce-adult-ed/aspire', category: 'Education' },
+    { id: 11, title: 'Columbus State Community College Language Institute', link: 'https://www.cscc.edu', category: 'Education' },
+    { id: 12, title: 'City of Columbus Housing Assistance', link: 'https://www.columbus.gov/housing', category: 'Housing' },
+    { id: 13, title: 'United Way 211 Columbus', link: 'https://lssnetworkofhope.org/211centralohio/', category: 'Social Services' },
+    { id: 14, title: 'Faith Community Church (Haitian Evangelical)', link: 'https://haitiancommunity.org', category: 'Cultural' }
   ];
-  const [resources, setResources] = useState(() => JSON.parse(localStorage.getItem('haconet_resources')) || defaultResources);
+  
+  const [resources, setResources] = useState(() => {
+    const local = JSON.parse(localStorage.getItem('haconet_resources'));
+    if (!local) return defaultResources;
+    const existingTitles = new Set(local.map(r => r.title));
+    const newDefaults = defaultResources.filter(r => !existingTitles.has(r.title));
+    return [...local, ...newDefaults];
+  });
   const [shifts, setShifts] = useState(() => JSON.parse(localStorage.getItem('haconet_shifts')) || []);
   const [appointments, setAppointments] = useState(() => JSON.parse(localStorage.getItem('haconet_appointments')) || []);
   
