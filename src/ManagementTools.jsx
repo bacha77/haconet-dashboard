@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Briefcase, Calendar as CalendarIcon, BookOpen, CalendarDays, CheckCircle, Plus, Users, Search, Clock, Package, Network, FileText, Printer, Scale, GraduationCap, Stethoscope, DollarSign, Home, FileBadge, Languages } from 'lucide-react';
+import { Briefcase, Calendar as CalendarIcon, BookOpen, CalendarDays, CheckCircle, Plus, Users, Search, Clock, Package, Network, FileText, Printer, Scale, GraduationCap, Stethoscope, DollarSign, Home, FileBadge, Languages, Archive } from 'lucide-react';
 
 export default function ManagementTools({ departmentFilter }) {
   const isVisible = (tabId) => {
     if (!departmentFilter || departmentFilter === 'All') return true;
     switch (departmentFilter) {
-      case 'Immigration': return ['legal', 'uscis', 'translations', 'appointments', 'documents'].includes(tabId);
+      case 'Immigration': return ['legal', 'uscis', 'foia', 'translations', 'appointments', 'documents'].includes(tabId);
       case 'Educational Programs': return ['students', 'events', 'resources'].includes(tabId);
       case 'Health': return ['screenings', 'partners'].includes(tabId);
       case 'Social Services': return ['financial', 'housing', 'inventory', 'documents', 'resources'].includes(tabId);
@@ -37,6 +37,7 @@ export default function ManagementTools({ departmentFilter }) {
   const [housingPlacements, setHousingPlacements] = useState(() => JSON.parse(localStorage.getItem('haconet_housing')) || []);
   const [uscisReceipts, setUscisReceipts] = useState(() => JSON.parse(localStorage.getItem('haconet_uscis')) || []);
   const [translations, setTranslations] = useState(() => JSON.parse(localStorage.getItem('haconet_translations')) || []);
+  const [foiaRequests, setFoiaRequests] = useState(() => JSON.parse(localStorage.getItem('haconet_foia')) || []);
 
   useEffect(() => {
     if (!isVisible(activeTab)) {
@@ -128,6 +129,7 @@ export default function ManagementTools({ departmentFilter }) {
   useEffect(() => { localStorage.setItem('haconet_housing', JSON.stringify(housingPlacements)); }, [housingPlacements]);
   useEffect(() => { localStorage.setItem('haconet_uscis', JSON.stringify(uscisReceipts)); }, [uscisReceipts]);
   useEffect(() => { localStorage.setItem('haconet_translations', JSON.stringify(translations)); }, [translations]);
+  useEffect(() => { localStorage.setItem('haconet_foia', JSON.stringify(foiaRequests)); }, [foiaRequests]);
 
   const addLegalCase = (e) => {
     e.preventDefault();
@@ -147,6 +149,13 @@ export default function ManagementTools({ departmentFilter }) {
     e.preventDefault();
     const formData = new FormData(e.target);
     setTranslations([...translations, { id: Date.now(), clientName: formData.get('clientName'), serviceType: formData.get('serviceType'), targetDate: formData.get('targetDate'), status: 'Assigned' }]);
+    e.target.reset();
+  };
+
+  const addFoiaRequest = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    setFoiaRequests([...foiaRequests, { id: Date.now(), clientName: formData.get('clientName'), agency: formData.get('agency'), trackingNumber: formData.get('trackingNumber'), dateSent: formData.get('dateSent'), status: 'Submitted' }]);
     e.target.reset();
   };
 
@@ -512,6 +521,14 @@ export default function ManagementTools({ departmentFilter }) {
             </button>
           )}
 
+          {isVisible('foia') && (
+            <button 
+              onClick={() => setActiveTab('foia')}
+              style={{ padding: '12px 16px', textAlign: 'left', background: activeTab === 'foia' ? 'rgba(244,114,182,0.2)' : 'transparent', border: activeTab === 'foia' ? '1px solid rgba(244,114,182,0.5)' : '1px solid transparent', color: activeTab === 'foia' ? '#f472b6' : '#cbd5e1', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }}>
+              <Archive size={18} /> FOIA Request Tracker
+            </button>
+          )}
+
           {isVisible('translations') && (
             <button 
               onClick={() => setActiveTab('translations')}
@@ -771,6 +788,51 @@ export default function ManagementTools({ departmentFilter }) {
                           <td style={{ padding: '12px 16px', fontFamily: 'monospace' }}>{u.receiptNumber}</td>
                           <td style={{ padding: '12px 16px' }}>{new Date(u.dateFiled).toLocaleDateString()}</td>
                           <td style={{ padding: '12px 16px' }}><span className="mini-badge" style={{background: 'rgba(56,189,248,0.2)', color: '#38bdf8'}}>{u.status}</span></td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'foia' && (
+            <div>
+              <h3 style={{ fontSize: '20px', marginBottom: '24px', color: '#f472b6', display: 'flex', alignItems: 'center', gap: '8px' }}><Archive size={20} /> FOIA Request Tracker</h3>
+              <form onSubmit={addFoiaRequest} style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 1.5fr 1fr auto', gap: '12px', marginBottom: '32px' }}>
+                <input name="clientName" placeholder="Client Name" required className="glass-input" />
+                <select name="agency" required className="glass-input">
+                  <option value="" disabled selected>Agency...</option>
+                  <option value="USCIS">USCIS</option>
+                  <option value="ICE">ICE</option>
+                  <option value="CBP">CBP</option>
+                  <option value="EOIR">Immigration Court (EOIR)</option>
+                  <option value="OBIM">OBIM (Biometrics)</option>
+                </select>
+                <input name="trackingNumber" placeholder="Tracking Number (Optional)" className="glass-input" />
+                <input name="dateSent" type="date" required className="glass-input" title="Date Sent" />
+                <button type="submit" className="action-btn" style={{ background: 'rgba(244,114,182,0.2)', color: '#f472b6', border: '1px solid rgba(244,114,182,0.5)' }}>Add Request</button>
+              </form>
+              <div style={{ background: 'rgba(0,0,0,0.3)', borderRadius: '12px', overflow: 'hidden' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px', color: '#e2e8f0' }}>
+                  <thead style={{ background: 'rgba(244,114,182,0.1)' }}>
+                    <tr style={{ textAlign: 'left' }}>
+                      <th style={{ padding: '12px 16px', color: '#f472b6', fontWeight: 600 }}>Client Name</th>
+                      <th style={{ padding: '12px 16px', color: '#f472b6', fontWeight: 600 }}>Agency</th>
+                      <th style={{ padding: '12px 16px', color: '#f472b6', fontWeight: 600 }}>Tracking #</th>
+                      <th style={{ padding: '12px 16px', color: '#f472b6', fontWeight: 600 }}>Date Sent</th>
+                      <th style={{ padding: '12px 16px', color: '#f472b6', fontWeight: 600 }}>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {foiaRequests.length === 0 ? <tr><td colSpan="5" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>No FOIA requests tracked yet.</td></tr> :
+                      foiaRequests.map(f => (
+                        <tr key={f.id} style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                          <td style={{ padding: '12px 16px' }}>{f.clientName}</td>
+                          <td style={{ padding: '12px 16px' }}>{f.agency}</td>
+                          <td style={{ padding: '12px 16px', fontFamily: 'monospace' }}>{f.trackingNumber || 'N/A'}</td>
+                          <td style={{ padding: '12px 16px' }}>{new Date(f.dateSent).toLocaleDateString()}</td>
+                          <td style={{ padding: '12px 16px' }}><span className="mini-badge" style={{background: 'rgba(244,114,182,0.2)', color: '#f472b6'}}>{f.status}</span></td>
                         </tr>
                       ))}
                   </tbody>
