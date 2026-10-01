@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Briefcase, Calendar as CalendarIcon, BookOpen, CalendarDays, CheckCircle, Plus, Users, Search, Clock, Package, Network, FileText, Printer, Scale, GraduationCap, Stethoscope, DollarSign, Home, FileBadge, Languages, Archive, Trash2, Edit2 } from 'lucide-react';
+import { Briefcase, Send, Calendar as CalendarIcon, BookOpen, CalendarDays, CheckCircle, Plus, Users, Search, Clock, Package, Network, FileText, Printer, Scale, GraduationCap, Stethoscope, DollarSign, Home, FileBadge, Languages, Archive, Trash2, Edit2 } from 'lucide-react';
 
 export default function ManagementTools({ departmentFilter }) {
   const isVisible = (tabId) => {
@@ -54,7 +54,7 @@ export default function ManagementTools({ departmentFilter }) {
   useEffect(() => {
     if (activeTab === 'jobboard') {
       setJobsLoading(true);
-      fetch('/jobs.json')
+      fetch('./jobs.json')
         .then(res => res.json())
         .then(data => {
           setScrapedJobs(data);
