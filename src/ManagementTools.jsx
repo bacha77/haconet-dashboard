@@ -1267,7 +1267,11 @@ export default function ManagementTools({ departmentFilter }) {
                       <span style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px', color: '#ddd6fe', background: 'rgba(139,92,246,0.3)', padding: '2px 8px', borderRadius: '12px', marginRight: '12px' }}>{res.category}</span>
                       <strong style={{ color: 'white' }}>{res.title}</strong>
                     </div>
-                    <a href={res.link} target="_blank" rel="noreferrer" style={{ color: '#c4b5fd', textDecoration: 'none', fontSize: '14px' }}>{res.link}</a>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <a href={res.link} target="_blank" rel="noreferrer" style={{ padding: '8px 16px', background: 'rgba(139,92,246,0.2)', color: '#c4b5fd', borderRadius: '6px', textDecoration: 'none', fontSize: '13px', fontWeight: 'bold' }}>Open Link</a>
+                      <button onClick={() => setEditingItem({ table: 'resources', item: res })} style={{ background: 'transparent', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '8px' }}><Edit2 size={16} /></button>
+                      <button onClick={() => handleDelete('resources', res.id)} style={{ background: 'transparent', border: 'none', color: '#f87171', cursor: 'pointer', padding: '8px' }}><Trash2 size={16} /></button>
+                    </div>
                   </div>
                 ))}
               </div>
