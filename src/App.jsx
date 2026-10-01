@@ -658,7 +658,7 @@ function App() {
       <header className="top-nav">
         <div 
           className="nav-brand" 
-          onClick={() => { setActiveTab('analytics'); setDepartmentFilter('All'); }}
+          onClick={() => window.location.href = 'https://haconet.org'}
           style={{ cursor: 'pointer' }}
           title="Return to Homepage"
         >
