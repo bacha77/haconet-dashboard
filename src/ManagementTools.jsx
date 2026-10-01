@@ -3,6 +3,7 @@ import { Briefcase, Calendar as CalendarIcon, BookOpen, CalendarDays, CheckCircl
 
 export default function ManagementTools({ departmentFilter }) {
   const isVisible = (tabId) => {
+    if (tabId === 'resources') return true;
     if (!departmentFilter || departmentFilter === 'All') return true;
     switch (departmentFilter) {
       case 'Immigration': return ['legal', 'uscis', 'foia', 'translations', 'appointments', 'documents'].includes(tabId);
@@ -20,7 +21,15 @@ export default function ManagementTools({ departmentFilter }) {
   // Dummy or LocalStorage state for the different tools
   const [tasks, setTasks] = useState(() => JSON.parse(localStorage.getItem('haconet_tasks')) || []);
   const [events, setEvents] = useState(() => JSON.parse(localStorage.getItem('haconet_events')) || []);
-  const [resources, setResources] = useState(() => JSON.parse(localStorage.getItem('haconet_resources')) || []);
+  const defaultResources = [
+    { id: 1, title: 'CRIS Ohio - Refugee & Immigrant Services', link: 'https://www.crisohio.org/', category: 'Immigration' },
+    { id: 2, title: 'Lakou Tanama Healing Spaces', link: 'https://rimhco.org', category: 'Health' },
+    { id: 3, title: 'Catholic Diocese - African & Haitian Ministry', link: 'https://columbuscatholic.org', category: 'Cultural' },
+    { id: 4, title: 'FAMILIA Columbus Detainee Hotline', link: 'tel:6145838739', category: 'Social Services' },
+    { id: 5, title: 'Legal Aid of Southeast and Central Ohio (LASCO)', link: 'https://www.columbus.gov', category: 'Legal' },
+    { id: 6, title: 'Haitian Community Network Programs', link: 'https://haconet.org', category: 'Education' }
+  ];
+  const [resources, setResources] = useState(() => JSON.parse(localStorage.getItem('haconet_resources')) || defaultResources);
   const [shifts, setShifts] = useState(() => JSON.parse(localStorage.getItem('haconet_shifts')) || []);
   const [appointments, setAppointments] = useState(() => JSON.parse(localStorage.getItem('haconet_appointments')) || []);
   
@@ -50,6 +59,7 @@ export default function ManagementTools({ departmentFilter }) {
     if (table === 'uscis') setUscisReceipts(uscisReceipts.filter(i => i.id !== id));
     if (table === 'translations') setTranslations(translations.filter(i => i.id !== id));
     if (table === 'foia') setFoiaRequests(foiaRequests.filter(i => i.id !== id));
+    if (table === 'resources') setResources(resources.filter(i => i.id !== id));
   };
 
 
@@ -1433,6 +1443,7 @@ export default function ManagementTools({ departmentFilter }) {
               if (editingItem.table === 'health') setHealthScreenings(healthScreenings.map(i => i.id === updatedObj.id ? updatedObj : i));
               if (editingItem.table === 'financial') setFinancialAssistance(financialAssistance.map(i => i.id === updatedObj.id ? updatedObj : i));
               if (editingItem.table === 'housing') setHousingPlacements(housingPlacements.map(i => i.id === updatedObj.id ? updatedObj : i));
+              if (editingItem.table === 'resources') setResources(resources.map(i => i.id === updatedObj.id ? updatedObj : i));
               setEditingItem(null);
             }}>
               {Object.entries(editingItem.item).filter(([k]) => k !== 'id').map(([key, val]) => (
