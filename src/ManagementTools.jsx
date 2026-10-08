@@ -54,7 +54,7 @@ export default function ManagementTools({ departmentFilter }) {
   useEffect(() => {
     if (activeTab === 'jobboard') {
       setJobsLoading(true);
-      fetch('./jobs.json')
+      fetch('https://raw.githubusercontent.com/bacha77/haconet-dashboard/main/public/jobs.json?nocache=' + new Date().getTime())
         .then(res => res.json())
         .then(data => {
           setScrapedJobs(data);

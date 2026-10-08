@@ -3,6 +3,8 @@ import { createClient } from '@supabase/supabase-js';
 import { Send, User, CheckCircle, Clock, Volume2, Megaphone, Info, Users, Download, ArrowLeft, Paperclip, BarChart, LogOut, Lock, MessageSquarePlus, Briefcase, BarChart2, Wrench, FileText } from 'lucide-react';
 import './App.css';
 import ManagementTools from './ManagementTools';
+import { httpsCallable } from "firebase/functions";
+import { functions } from "./firebase";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_KEY;
@@ -278,15 +280,13 @@ function App() {
     if ((!replyText.trim() && !selectedFile) || !selectedNumber) return;
     setIsSending(true);
     try {
-      const formData = new FormData();
-      formData.append('to', selectedNumber);
-      if (replyText.trim()) formData.append('body', replyText);
-      if (selectedFile) formData.append('file', selectedFile);
-      if (isInternalNote) formData.append('is_internal', 'true');
-
-      await fetch('https://haconet-twilio-phone.onrender.com/api/reply', {
-        method: 'POST',
-        body: formData
+      const isWhatsapp = selectedNumber.includes('whatsapp:');
+      const sendMsg = httpsCallable(functions, 'sendMessage');
+      await sendMsg({
+        to: selectedNumber,
+        body: replyText.trim(),
+        isWhatsapp: isWhatsapp,
+        isInternal: isInternalNote
       });
       setReplyText('');
       setSelectedFile(null);
@@ -304,12 +304,9 @@ function App() {
     if (!broadcastText.trim()) return;
     setIsBroadcasting(true);
     try {
-      const res = await fetch('https://haconet-twilio-phone.onrender.com/api/broadcast', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: broadcastText, department: broadcastDept, sendAt: broadcastTime })
-      });
-      const data = await res.json();
+      const bcast = httpsCallable(functions, 'broadcast');
+      const res = await bcast({ message: broadcastText, department: broadcastDept, sendAt: broadcastTime });
+      const data = res.data;
       setBroadcastText('');
       setBroadcastTime('');
       setShowBroadcast(false);
@@ -338,18 +335,13 @@ function App() {
 
       const formData = new FormData();
       const finalTo = newMsgType === 'whatsapp' ? `whatsapp:${formattedPhone}` : formattedPhone;
-      formData.append('to', finalTo);
-      formData.append('body', newMsgText);
-
-      const res = await fetch('https://haconet-twilio-phone.onrender.com/api/reply', {
-        method: 'POST',
-        body: formData
-      });
       
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.error || `HTTP ${res.status}`);
-      }
+      const sendMsg = httpsCallable(functions, 'sendMessage');
+      await sendMsg({
+        to: finalTo,
+        body: newMsgText.trim(),
+        isWhatsapp: newMsgType === 'whatsapp'
+      });
       
       setNewMsgPhone('');
       setNewMsgText('');
