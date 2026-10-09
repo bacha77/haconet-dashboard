@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { createClient } from '@supabase/supabase-js';
-import { Send, User, CheckCircle, Clock, Volume2, Megaphone, Info, Users, Download, ArrowLeft, Paperclip, BarChart, LogOut, Lock, MessageSquarePlus, Briefcase, BarChart2, Wrench, FileText } from 'lucide-react';
+import { Send, User, CheckCircle, Clock, Volume2, Megaphone, Info, Users, Download, ArrowLeft, Paperclip, BarChart, LogOut, Lock, MessageSquarePlus, Briefcase, BarChart2, Wrench, FileText, BellRing } from 'lucide-react';
 import './App.css';
 import ManagementTools from './ManagementTools';
 import { httpsCallable } from "firebase/functions";
@@ -120,12 +120,34 @@ function App() {
         
         // Notification Logic
         if (payload.new.direction === 'inbound') {
-          audioRef.current.play().catch(e => console.log('Audio play failed:', e));
+          audioRef.current?.play().catch(e => console.log('Audio play failed:', e));
           if (Notification.permission === "granted") {
             new Notification("New Message from " + payload.new.sender_number, {
               body: payload.new.body || "Media message received",
               icon: "/vite.svg"
             });
+          }
+
+          // Auto-Triage Logic
+          const msgBody = (payload.new.body || '').toLowerCase();
+          let newDept = null;
+          if (msgBody.includes('visa') || msgBody.includes('asylum') || msgBody.includes('passport') || msgBody.includes('immigration')) {
+             newDept = 'Immigration';
+          } else if (msgBody.includes('health') || msgBody.includes('doctor') || msgBody.includes('medical') || msgBody.includes('hospital')) {
+             newDept = 'Health';
+          } else if (msgBody.includes('school') || msgBody.includes('education') || msgBody.includes('class') || msgBody.includes('learn')) {
+             newDept = 'Educational Programs';
+          } else if (msgBody.includes('rent') || msgBody.includes('food') || msgBody.includes('assistance') || msgBody.includes('social') || msgBody.includes('money')) {
+             newDept = 'Social Services';
+          }
+          
+          if (newDept) {
+            supabase.from('contacts').select('department').eq('phone_number', payload.new.sender_number).single()
+              .then(({ data }) => {
+                 if (!data || !data.department || data.department === 'General' || data.department === 'Unassigned') {
+                   supabase.from('contacts').update({ department: newDept }).eq('phone_number', payload.new.sender_number).then(() => console.log('Auto-triaged to ' + newDept));
+                 }
+              });
           }
         }
       })
@@ -739,6 +761,18 @@ function App() {
               <Megaphone size={16} /> Broadcast
             </button>
           )}
+          <button className="btn-secondary" onClick={() => {
+            if (Notification.permission !== "granted") {
+              Notification.requestPermission().then(perm => {
+                if(perm === "granted") new Notification("Notifications Enabled!", { body: "You will now receive alerts for new messages." });
+              });
+            } else {
+              new Notification("Test Notification", { body: "Push notifications are working perfectly!" });
+              audioRef.current?.play().catch(() => {});
+            }
+          }} style={{marginRight: 8, color: '#fbbf24'}}>
+            <BellRing size={16} /> Test Alert
+          </button>
           <button className="btn-secondary" onClick={handleLogout} style={{color: '#ef4444'}}>
             <LogOut size={16} /> Logout
           </button>
