@@ -5,6 +5,7 @@ import './App.css';
 import ManagementTools from './ManagementTools';
 import { httpsCallable } from "firebase/functions";
 import { functions } from "./firebase";
+import { BarChart as RechartsBarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_KEY;
@@ -27,6 +28,8 @@ function App() {
   const [editingIntake, setEditingIntake] = useState(null);
   const [intakeSearch, setIntakeSearch] = useState('');
   const [analyticsTimeframe, setAnalyticsTimeframe] = useState('all');
+  const [analyticsCustomStart, setAnalyticsCustomStart] = useState('');
+  const [analyticsCustomEnd, setAnalyticsCustomEnd] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [isInternalNote, setIsInternalNote] = useState(false);
   const [departmentFilter, setDepartmentFilter] = useState('All');
@@ -95,11 +98,11 @@ function App() {
     
     // Fetch initial data
     const fetchData = async () => {
-      const { data: msgs } = await supabase.from('messages').select('*').order('created_at', { ascending: true });
+      const { data: msgs } = await supabase.from('messages').select('*').order('created_at', { ascending: false }).limit(2000);
       const { data: cnts } = await supabase.from('contacts').select('*');
       const { data: stff } = await supabase.from('staff').select('*').order('name', { ascending: true });
       
-      if (msgs) setMessages(msgs);
+      if (msgs) setMessages(msgs.reverse());
       if (cnts) {
         const cntsMap = {};
         cnts.forEach(c => cntsMap[c.phone_number] = c);
@@ -1427,7 +1430,14 @@ function App() {
                 <option value="this_week" style={{color: 'black'}}>This Week (Last 7 Days)</option>
                 <option value="last_week" style={{color: 'black'}}>Last Week (7-14 Days Ago)</option>
                 <option value="last_30" style={{color: 'black'}}>Last 30 Days</option>
+                <option value="custom" style={{color: 'black'}}>Custom Range</option>
               </select>
+              {analyticsTimeframe === 'custom' && (
+                <>
+                  <input type="date" value={analyticsCustomStart} onChange={e => setAnalyticsCustomStart(e.target.value)} style={{ padding: '8px 12px', background: 'rgba(0,0,0,0.2)', color: 'white', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '8px', outline: 'none', colorScheme: 'dark' }} />
+                  <input type="date" value={analyticsCustomEnd} onChange={e => setAnalyticsCustomEnd(e.target.value)} style={{ padding: '8px 12px', background: 'rgba(0,0,0,0.2)', color: 'white', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '8px', outline: 'none', colorScheme: 'dark' }} />
+                </>
+              )}
               <button 
                 onClick={() => {
                   const dataRows = messages.filter(m => m.direction === 'inbound').map(m => {
@@ -1471,7 +1481,14 @@ function App() {
             const isWithinTimeframe = (dateStr) => {
               if (analyticsTimeframe === 'all') return true;
               if (!dateStr) return false;
-              const diffDays = (new Date() - new Date(dateStr)) / (1000 * 60 * 60 * 24);
+              const dateObj = new Date(dateStr);
+              if (analyticsTimeframe === 'custom') {
+                const start = analyticsCustomStart ? new Date(analyticsCustomStart) : new Date(0);
+                const end = analyticsCustomEnd ? new Date(analyticsCustomEnd) : new Date();
+                end.setHours(23,59,59,999);
+                return dateObj >= start && dateObj <= end;
+              }
+              const diffDays = (new Date() - dateObj) / (1000 * 60 * 60 * 24);
               if (analyticsTimeframe === 'this_week') return diffDays <= 7;
               if (analyticsTimeframe === 'last_week') return diffDays > 7 && diffDays <= 14;
               if (analyticsTimeframe === 'last_30') return diffDays <= 30;
@@ -1498,6 +1515,37 @@ function App() {
             const answeredCallsCount = filteredMessages.filter(m => m.direction === 'inbound' && m.body?.startsWith('Call log: ')).length;
             const missedCallsCount = filteredMessages.filter(m => m.direction === 'inbound' && m.body?.toLowerCase().includes('voicemail')).length;
             const textsCount = filteredMessages.filter(m => m.direction === 'inbound' && !(m.body?.toLowerCase().includes('voicemail') || m.body?.startsWith('Call log: '))).length;
+
+            const last7Days = Array.from({length: 7}, (_, i) => {
+              const d = new Date();
+              d.setDate(d.getDate() - i);
+              return {
+                dateObj: d,
+                name: d.toLocaleDateString([], { month: 'short', day: 'numeric' }),
+                Calls: 0,
+                Texts: 0
+              };
+            }).reverse();
+
+            filteredMessages.filter(m => m.direction === 'inbound').forEach(m => {
+              const msgDate = new Date(m.created_at);
+              const dayData = last7Days.find(d => 
+                d.dateObj.getDate() === msgDate.getDate() && 
+                d.dateObj.getMonth() === msgDate.getMonth() && 
+                d.dateObj.getFullYear() === msgDate.getFullYear()
+              );
+              if (dayData) {
+                const isCall = m.body?.toLowerCase().includes('voicemail') || m.media_type?.startsWith('audio') || m.body?.toLowerCase().includes('call') || m.body?.startsWith('Call log: ');
+                if (isCall) dayData.Calls++;
+                else dayData.Texts++;
+              }
+            });
+
+            const callStatusData = [
+              { name: 'Answered', value: answeredCallsCount },
+              { name: 'Missed', value: missedCallsCount }
+            ];
+            const COLORS = ['#10b981', '#ef4444'];
 
             return (
               <>
@@ -1541,6 +1589,55 @@ function App() {
                   const maxDay = counts.indexOf(Math.max(...counts));
                   return Math.max(...counts) > 0 ? days[maxDay] : 'N/A';
                 })()}
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '32px', marginBottom: '32px' }}>
+            <div className="analytics-card glass-card" style={{ padding: '24px', borderRadius: '16px', background: 'rgba(15,23,42,0.6)', border: '1px solid rgba(255,255,255,0.05)', boxShadow: '0 8px 32px rgba(0,0,0,0.3)' }}>
+              <h3 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '24px', color: '#f8fafc' }}>Inbound Volume (Last 7 Days)</h3>
+              <div style={{ width: '100%', height: '300px' }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <RechartsBarChart data={last7Days} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" vertical={false} />
+                    <XAxis dataKey="name" stroke="#94a3b8" tick={{fill: '#94a3b8'}} axisLine={false} tickLine={false} />
+                    <YAxis stroke="#94a3b8" tick={{fill: '#94a3b8'}} axisLine={false} tickLine={false} />
+                    <RechartsTooltip contentStyle={{background: '#1e293b', border: '1px solid #334155', borderRadius: '8px', color: '#f8fafc'}} itemStyle={{color: '#e2e8f0'}} />
+                    <Legend wrapperStyle={{paddingTop: '20px'}} />
+                    <Bar dataKey="Calls" fill="#8b5cf6" radius={[4, 4, 0, 0]} maxBarSize={50} />
+                    <Bar dataKey="Texts" fill="#3b82f6" radius={[4, 4, 0, 0]} maxBarSize={50} />
+                  </RechartsBarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            <div className="analytics-card glass-card" style={{ padding: '24px', borderRadius: '16px', background: 'rgba(15,23,42,0.6)', border: '1px solid rgba(255,255,255,0.05)', boxShadow: '0 8px 32px rgba(0,0,0,0.3)' }}>
+              <h3 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '24px', color: '#f8fafc' }}>Call Answer Rate</h3>
+              <div style={{ width: '100%', height: '260px' }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={callStatusData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={60}
+                      outerRadius={80}
+                      paddingAngle={5}
+                      dataKey="value"
+                    >
+                      {callStatusData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <RechartsTooltip contentStyle={{background: '#1e293b', border: '1px solid #334155', borderRadius: '8px', color: '#f8fafc'}} itemStyle={{color: '#e2e8f0'}} />
+                    <Legend verticalAlign="bottom" height={36} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div style={{ textAlign: 'center', marginTop: '8px', color: '#cbd5e1', fontSize: '14px' }}>
+                {answeredCallsCount + missedCallsCount > 0 ? 
+                  `${Math.round((answeredCallsCount / (answeredCallsCount + missedCallsCount)) * 100)}% Answer Rate` : 
+                  'No calls recorded'}
               </div>
             </div>
           </div>
