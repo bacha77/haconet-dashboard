@@ -1273,7 +1273,7 @@ function App() {
                     return (
                       <tr key={contact.phone_number} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
                         <td style={{ padding: '16px 24px' }}>
-                          <div style={{ fontWeight: '500' }}>{contact.first_name || contact.last_name ? `${contact.first_name || ''} ${contact.last_name || ''}` : 'Unknown Client'}</div>
+                          <div style={{ fontWeight: '500' }}>{contact.first_name || contact.last_name ? `${contact.first_name || ''} ${contact.last_name || ''}` : '-'}</div>
                         </td>
                         <td style={{ padding: '16px 24px', color: '#cbd5e1' }}>{contact.phone_number}</td>
                         <td style={{ padding: '16px 24px' }}>
