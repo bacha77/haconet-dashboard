@@ -915,30 +915,29 @@ body {
   align-items: center;
 }
 
- / *   M o b i l e   R e s p o n s i v e n e s s   * / 
- @ m e d i a   ( m a x - w i d t h :   7 6 8 p x )   { 
-     . d a s h b o a r d - l a y o u t   { 
-         o v e r f l o w - y :   a u t o ; 
-     } 
-     . m a i n - c o n t e n t   { 
-         f l e x - d i r e c t i o n :   c o l u m n   ! i m p o r t a n t ; 
-     } 
-     . c o n t a c t s - s i d e b a r   { 
-         w i d t h :   1 0 0 %   ! i m p o r t a n t ; 
-         b o r d e r - r i g h t :   n o n e   ! i m p o r t a n t ; 
-         b o r d e r - b o t t o m :   1 p x   s o l i d   v a r ( - - b o r d e r - c o l o r ) ; 
-         m a x - h e i g h t :   4 0 v h ; 
-     } 
-     . c h a t - a r e a   { 
-         w i d t h :   1 0 0 %   ! i m p o r t a n t ; 
-         m a x - h e i g h t :   6 0 v h ; 
-     } 
-     . n a v - t a b s   { 
-         f l e x - w r a p :   w r a p ; 
-     } 
-     . a n a l y t i c s - c a r d   { 
-         m a r g i n - b o t t o m :   1 6 p x ; 
-     } 
- } 
-  
- 
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+  .dashboard-layout {
+    overflow-y: auto;
+  }
+  .main-content {
+    flex-direction: column !important;
+  }
+  .contacts-sidebar {
+    width: 100% !important;
+    border-right: none !important;
+    border-bottom: 1px solid var(--border-color);
+    max-height: 40vh;
+  }
+  .chat-area {
+    width: 100% !important;
+    max-height: 60vh;
+  }
+  .nav-tabs {
+    flex-wrap: wrap;
+  }
+  .analytics-card {
+    margin-bottom: 16px;
+  }
+}
+
