@@ -586,6 +586,34 @@ function App() {
     document.body.removeChild(link);
   };
 
+  const exportToPDF = () => {
+    const printWindow = window.open('', '', 'height=800,width=1000');
+    printWindow.document.write('<html><head><title>Haconet Intakes Export</title>');
+    printWindow.document.write('<style>table { width: 100%; border-collapse: collapse; font-family: sans-serif; font-size: 12px; } th, td { border: 1px solid #ddd; padding: 8px; text-align: left; } th { background-color: #f2f2f2; color: #333; } h2 { font-family: sans-serif; color: #333; }</style>');
+    printWindow.document.write('</head><body>');
+    printWindow.document.write('<h2>Haconet Client Intakes</h2>');
+    printWindow.document.write('<table><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Address</th><th>Department</th><th>Notes</th></tr></thead><tbody>');
+    
+    Object.values(contacts).forEach(c => {
+      const name = `${c.first_name || ''} ${c.last_name || ''}`.trim() || '-';
+      const phone = c.phone_number || '';
+      const email = c.email || '';
+      const address = c.address || '';
+      const dept = c.department || '';
+      const notes = c.notes || '';
+      printWindow.document.write(`<tr><td>${name}</td><td>${phone}</td><td>${email}</td><td>${address}</td><td>${dept}</td><td>${notes}</td></tr>`);
+    });
+    
+    printWindow.document.write('</tbody></table>');
+    printWindow.document.write('</body></html>');
+    printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => {
+      printWindow.print();
+      printWindow.close();
+    }, 250);
+  };
+
   const handleLogout = async () => {
     await supabase.auth.signOut();
   };
@@ -1234,6 +1262,9 @@ function App() {
                 </button>
                 <button onClick={exportToCSV} style={{ padding: '10px 20px', background: 'rgba(255,255,255,0.1)', color: 'white', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Download size={18} /> Export List
+                </button>
+                <button onClick={exportToPDF} style={{ padding: '10px 20px', background: 'rgba(255,255,255,0.1)', color: 'white', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <FileText size={18} /> Export PDF
                 </button>
               </div>
             )}
