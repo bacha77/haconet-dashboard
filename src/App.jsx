@@ -726,7 +726,7 @@ function App() {
             <input 
               type="text" 
               className="search-input-glass" 
-              placeholder="Search phone number..." 
+              placeholder="Search name or phone..." 
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
             />
@@ -849,6 +849,24 @@ function App() {
                       <option key={staff.id} value={staff.name} style={{color: '#000'}}>{staff.name}</option>
                     ))}
                   </select>
+                  <button 
+                    onClick={() => {
+                      const contact = contacts[selectedNumber] || { phone_number: selectedNumber, first_name: '', last_name: '', department: 'General', status: 'unread', notes: '' };
+                      const initialNotes = contact.notes || '';
+                      let parsedStaff = '';
+                      let actualNotes = initialNotes;
+                      if (initialNotes.startsWith('[Staff: ')) {
+                        const endBracket = initialNotes.indexOf(']');
+                        if (endBracket !== -1) {
+                          parsedStaff = initialNotes.substring(8, endBracket);
+                          actualNotes = initialNotes.substring(endBracket + 1).trim();
+                        }
+                      }
+                      setEditingIntake({ ...contact, staff_member: parsedStaff, notes: actualNotes });
+                    }}
+                    style={{ padding: '6px 12px', background: 'linear-gradient(90deg, #3b82f6, #6366f1)', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '13px', fontWeight: 'bold', marginRight: '8px' }}>
+                    📝 Update Intake
+                  </button>
                   <button className="btn-resolve-glass" onClick={() => handleResolve(selectedNumber)}>
                     <CheckCircle size={16} /> Mark Resolved
                   </button>
