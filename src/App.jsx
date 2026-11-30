@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { createClient } from '@supabase/supabase-js';
-import { Send, User, CheckCircle, Clock, Volume2, Megaphone, Info, Users, Download, ArrowLeft, Paperclip, BarChart, LogOut, Lock, MessageSquarePlus, Briefcase, BarChart2, Wrench, FileText, BellRing } from 'lucide-react';
+import { Send, User, Gift, CheckCircle, Clock, Volume2, Megaphone, Info, Users, Download, ArrowLeft, Paperclip, BarChart, LogOut, Lock, MessageSquarePlus, Briefcase, BarChart2, Wrench, FileText, BellRing } from 'lucide-react';
 import './App.css';
 import ManagementTools from './ManagementTools';
+import ToyGiveawayRegistrations from './ToyGiveawayRegistrations';
 import { httpsCallable } from "firebase/functions";
 import { functions } from "./firebase";
 import { BarChart as RechartsBarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
@@ -571,7 +572,7 @@ function App() {
   
   const quickReplies = [
     "Biwo nou louvri lendi rive vandredi, soti 9Ã¨ nan maten pou rive 5Ã¨ nan aswÃ¨. (Office hours)",
-    "AdrÃ¨s nou se 2020 Brice Rd, Columbus, OH 43068. (Address)",
+    "AdrÃ¨s nou se 2020 Brice Rd, Suite 185, Reynoldsburg, OH 43068. (Address)",
     "Ãˆske ou ka ban nou non konplÃ¨ w ak dat nesans ou tanpri? (Ask for Name/DOB)",
     "Tanpri, Ã¨ske w ka voye yon mesaj vwa pou eksplike ka w la pi byen? (Ask for Voice Note)",
     "Youn nan ajan imigrasyon nou yo ap kontakte w byento. (Immigration Follow-up)",
@@ -743,6 +744,9 @@ function App() {
               </button>
               <button className="btn-secondary" onClick={() => setCurrentView('analytics')} style={{marginRight: 8}}>
                 <BarChart size={16} /> Analytics
+              </button>
+              <button className="btn-secondary" onClick={() => setCurrentView('toy-giveaway')} style={{marginRight: 8, background: 'rgba(239, 68, 68, 0.15)', borderColor: 'rgba(239, 68, 68, 0.4)', color: '#fca5a5'}}>
+                <Gift size={16} /> Toys Giveaway
               </button>
               <button className="btn-secondary" onClick={() => setCurrentView('directory')}>
                 <Users size={16} /> Client Intakes
@@ -1009,7 +1013,7 @@ function App() {
                     let replies = [];
                     if (dept.includes('immigration')) {
                       replies = [
-                        "Our address is 2020 Brice Rd, Columbus, OH 43068.",
+                        "Our address is 2020 Brice Rd, Suite 185, Reynoldsburg, OH 43068.",
                         "What is your Alien Registration Number (A-Number)?",
                         "Are you inquiring about TPS, Asylum, or a Work Permit?",
                         "Please bring your passport and any immigration documents to your appointment.",
@@ -1020,7 +1024,7 @@ function App() {
                       ];
                     } else if (dept.includes('educational')) {
                       replies = [
-                        "Our address is 2020 Brice Rd, Columbus, OH 43068.",
+                        "Our address is 2020 Brice Rd, Suite 185, Reynoldsburg, OH 43068.",
                         "What is your current English speaking level (Beginner/Intermediate/Advanced)?",
                         "Our Educational Programs classes are held on Tuesday and Thursday evenings.",
                         "Would you like to register for the next Educational Programs session?",
@@ -1030,7 +1034,7 @@ function App() {
                       ];
                     } else if (dept.includes('health')) {
                       replies = [
-                        "Our address is 2020 Brice Rd, Columbus, OH 43068.",
+                        "Our address is 2020 Brice Rd, Suite 185, Reynoldsburg, OH 43068.",
                         "Do you have any current medical insurance (Medicaid/Medicare)?",
                         "We can help you schedule an appointment with a local clinic.",
                         "Is this a medical emergency? If yes, please call 911.",
@@ -1040,7 +1044,7 @@ function App() {
                       ];
                     } else if (dept.includes('cultural')) {
                       replies = [
-                        "Our address is 2020 Brice Rd, Columbus, OH 43068.",
+                        "Our address is 2020 Brice Rd, Suite 185, Reynoldsburg, OH 43068.",
                         "Are you interested in our upcoming community events?",
                         "We offer cultural orientation sessions every month.",
                         "Would you like to volunteer with Haconet?",
@@ -1049,7 +1053,7 @@ function App() {
                       ];
                     } else if (dept.includes('social services')) {
                       replies = [
-                        "Our address is 2020 Brice Rd, Columbus, OH 43068.",
+                        "Our address is 2020 Brice Rd, Suite 185, Reynoldsburg, OH 43068.",
                         "How can our social services team assist you?",
                         "We can help with applying for benefits and local assistance programs.",
                         "Would you like to schedule an appointment with a social worker?",
@@ -1058,7 +1062,7 @@ function App() {
                     } else {
                       // General / Other
                       replies = [
-                        "Our address is 2020 Brice Rd, Columbus, OH 43068.",
+                        "Our address is 2020 Brice Rd, Suite 185, Reynoldsburg, OH 43068.",
                         "How can Haconet assist you today?",
                         "Our office hours are Monday to Friday, 9am to 5pm.",
                         "Could you please provide your full name?",
@@ -1488,6 +1492,10 @@ function App() {
       )}
 
       {/* MANAGEMENT TOOLS VIEW */}
+      {currentView === 'toy-giveaway' && (
+        <ToyGiveawayRegistrations />
+      )}
+
       {currentView === 'tools' && (
         <ManagementTools departmentFilter={departmentFilter} />
       )}
